@@ -221,7 +221,7 @@
   <string name="cancel_edit">取消编辑</string>
   <string name="chain_of_thought_collapse">收起</string>
   <string name="chain_of_thought_show_more_steps">再显示 %d 步</string>
-  <string name="chat_input_placeholder">输入消息与AI聊天</string>
+  <string name="chat_input_placeholder">给 MaginX 发消息…</string>
   <string name="chat_input_unsupported_file_type">不支持的文件类型：%s</string>
   <string name="chat_input_file_read_failed">文件读取失败：%s</string>
   <string name="chat_message_add_favorite">添加收藏</string>
@@ -1944,4 +1944,7 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="chain_of_thought_summary_steps">%1$d 个步骤</string>
   <string name="setting_display_page_swipe_to_conversation_map_title">左滑进入对话地图</string>
   <string name="setting_display_page_swipe_to_conversation_map_desc">在聊天页向左滑动打开对话地图。关闭后可避免滑动公式或代码时误触</string>
+  <string name="maginx_welcome_title">欢迎使用 MaginX</string>
+  <string name="maginx_welcome_desc">开启新对话，或从侧边栏选择一个会话</string>
+  <string name="maginx_built_on_rikka">基于 RikkaHub 构建</string>
 </resources>

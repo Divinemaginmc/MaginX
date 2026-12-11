@@ -221,7 +221,7 @@
   <string name="cancel_edit">Cancel Edit</string>
   <string name="chain_of_thought_collapse">Collapse</string>
   <string name="chain_of_thought_show_more_steps">Show %d more steps</string>
-  <string name="chat_input_placeholder">Chat with AI</string>
+  <string name="chat_input_placeholder">Message MaginX...</string>
   <string name="chat_input_unsupported_file_type">Unsupported file type: %s</string>
   <string name="chat_input_file_read_failed">Failed to read file: %s</string>
   <string name="chat_message_add_favorite">Add Favorite</string>
@@ -1944,4 +1944,7 @@
   <string name="chain_of_thought_summary_steps">Steps: %1$d</string>
   <string name="setting_display_page_swipe_to_conversation_map_title">Swipe Left for Conversation Map</string>
   <string name="setting_display_page_swipe_to_conversation_map_desc">Swipe left on the chat page to open the conversation map. Turn off to avoid opening it by accident while scrolling formulas or code</string>
+  <string name="maginx_welcome_title">Welcome to MaginX</string>
+  <string name="maginx_welcome_desc">Start a new conversation or select a chat from the sidebar.</string>
+  <string name="maginx_built_on_rikka">Built on RikkaHub</string>
 </resources>

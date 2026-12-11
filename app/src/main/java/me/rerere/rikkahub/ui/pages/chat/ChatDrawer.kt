@@ -103,6 +103,16 @@ import me.rerere.ui.components.Tooltip
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import kotlin.uuid.Uuid
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import me.rerere.rikkahub.ui.components.ui.neonGlow
 
 @Composable
 fun ChatDrawerContent(
@@ -196,6 +206,34 @@ fun ChatDrawerContent(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Image(
+                    painter = painterResource(R.mipmap.ic_launcher),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .neonGlow(
+                            color = MaterialTheme.colorScheme.primary,
+                            elevation = 12.dp,
+                            shape = RoundedCornerShape(10.dp),
+                        ),
+                )
+                Text(
+                    text = "MaginX",
+                    style = MaterialTheme.typography.headlineSmall.copy(
+                        fontWeight = FontWeight.Bold,
+                        shadow = Shadow(color = MaterialTheme.colorScheme.primary, blurRadius = 14f),
+                    ),
+                )
+            }
+
             if (updateChecksEnabled && !BuildConfig.IS_PLAY_STORE) {
                 UpdateCard(vm)
             }
@@ -302,6 +340,7 @@ fun ChatDrawerContent(
     ModalDrawerSheet(
         modifier = Modifier.width(300.dp)
     ) {
+        Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier.padding(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -487,6 +526,26 @@ fun ChatDrawerContent(
                     },
                 )
             }
+        }
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .width(2.dp)
+                    .fillMaxHeight()
+                    .neonGlow(
+                        color = MaterialTheme.colorScheme.primary,
+                        elevation = 20.dp,
+                        shape = RectangleShape,
+                    )
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                MaterialTheme.colorScheme.primary,
+                                MaterialTheme.colorScheme.tertiary,
+                            ),
+                        ),
+                    ),
+            )
         }
     }
 
@@ -1042,11 +1101,22 @@ private fun FolderChip(
     Surface(
         shape = CircleShape,
         color = if (selected) {
-            MaterialTheme.colorScheme.secondaryContainer
+            MaterialTheme.colorScheme.primary
         } else {
             MaterialTheme.colorScheme.surfaceContainerLow
         },
         modifier = Modifier
+            .then(
+                if (selected) {
+                    Modifier.neonGlow(
+                        color = MaterialTheme.colorScheme.primary,
+                        elevation = 10.dp,
+                        shape = CircleShape,
+                    )
+                } else {
+                    Modifier
+                },
+            )
             .clip(CircleShape)
             .combinedClickable(
                 onClick = onClick,

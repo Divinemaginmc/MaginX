@@ -119,6 +119,7 @@ import org.koin.compose.koinInject
 import me.rerere.rikkahub.ui.pages.chat.VoicePhase
 import me.rerere.rikkahub.ui.pages.chat.VoiceSessionState
 import kotlin.uuid.Uuid
+import me.rerere.rikkahub.ui.components.ui.neonGlow
 
 @Composable
 fun ChatInput(
@@ -244,6 +245,11 @@ fun ChatInput(
             MaginxModeBar(conversationId = conversationId)
             Surface(
                 modifier = Modifier
+                    .neonGlow(
+                        color = MaterialTheme.colorScheme.primary,
+                        elevation = 16.dp,
+                        shape = containerShape,
+                    )
                     .fillMaxWidth()
                     .clip(containerShape)
                     .chatInputHaze(
@@ -254,7 +260,7 @@ fun ChatInput(
                     ),
                 shape = containerShape,
                 tonalElevation = 0.dp,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
                 color = if (settings.displaySetting.enableBlurEffect) Color.Transparent else containerColor,
             ) {
                 Column(
