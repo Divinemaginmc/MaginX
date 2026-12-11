@@ -100,8 +100,10 @@ jobs:
           set -e
           tail -n 40 build.log
           if [ "$ec" -ne 0 ]; then
-            # surface the failure through the annotations API (readable from the sandbox)
-            paste -sd '|' build.log | tail -c 30000 | sed 's/^/::error::gradle: /'
+            # annotations cap near 4KB — send only the FAILURE section (fallback: log tail)
+            section=$(awk '/FAILURE:|What went wrong:/{f=1} f' build.log | head -c 3400)
+            if [ -z "$section" ]; then section=$(tail -c 3400 build.log); fi
+            echo "::error title=Gradle build failed (exit $ec)::$(printf '%s' "$section" | tr '\n' '|')"
             exit "$ec"
           fi
 
