@@ -366,8 +366,8 @@ val DEFAULT_PROVIDERS = listOf(
     ProviderSetting.OpenAI(
         id = Uuid.parse("fa0ee2c1-a0fe-4e6e-b5d9-3dea6f6267d1"),
         name = "Kilo",
-        baseUrl = "https://kilo.ai",
-        chatCompletionsPath = "",
+        baseUrl = "https://ai-gateway.kilo.ai/api/v1",
+        chatCompletionsPath = "/chat/completions",
         apiKey = "",
         enabled = true,
         builtIn = true,
@@ -375,23 +375,23 @@ val DEFAULT_PROVIDERS = listOf(
             Model(modelId = "kilo-auto/free", displayName = "Kilo Auto (free)"),
         ),
         description = {
-            Text(text = "Keyless free endpoint, no sign-up. POSTs to the site root with model kilo-auto/free.")
+            Text(text = "Keyless free endpoint, no sign-up. Anonymous tier of the Kilo AI Gateway (~200 requests/hour per IP) with model kilo-auto/free; prompts may be logged by upstream free providers.")
         },
         shortDescription = { Text("Keyless free endpoint, no API key") },
     ),
     ProviderSetting.OpenAI(
         id = Uuid.parse("5b2d4be6-fdce-4353-97fa-fef1d8ef3891"),
         name = "LLM7",
-        baseUrl = "https://llm7.io",
-        chatCompletionsPath = "",
+        baseUrl = "https://api.llm7.io/v1",
+        chatCompletionsPath = "/chat/completions",
         apiKey = "unused",
         enabled = true,
         builtIn = true,
         models = listOf(
-            Model(modelId = "mistral-nemo", displayName = "Mistral Nemo"),
+            Model(modelId = "default", displayName = "Default (auto)"),
         ),
         description = {
-            Text(text = "Keyless free endpoint, no sign-up (ships a dummy bearer). POSTs to the site root with model mistral-nemo.")
+            Text(text = "Keyless free endpoint, no sign-up (ships a dummy bearer) at api.llm7.io/v1; model default routes to a healthy free model.")
         },
         shortDescription = { Text("Keyless free endpoint, no API key") },
     ),

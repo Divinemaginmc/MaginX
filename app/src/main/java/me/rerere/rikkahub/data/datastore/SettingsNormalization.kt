@@ -1,5 +1,9 @@
 package me.rerere.rikkahub.data.datastore
 
+import me.rerere.ai.provider.Model
+import me.rerere.ai.provider.ProviderSetting
+import kotlin.uuid.Uuid
+
 /** 读盘后和每次修改后都要过一遍，保证内存里的设置始终是规整的。 */
 internal fun Settings.normalized(): Settings =
     withBuiltInDefaults().withoutInvalidReferences().withValuesInRange()
@@ -27,6 +31,27 @@ internal fun Settings.withBuiltInDefaults(): Settings {
                 description = recommendedProvider.description,
                 shortDescription = recommendedProvider.shortDescription,
             )
+
+            else -> provider
+        }
+    }.toMutableList()
+    // keyless 端点地址由代码托管：修正历史版本误存成站点根路径的 baseUrl/path（每次读盘校正）
+    providers = providers.map { provider ->
+        when (provider.id) {
+            Uuid.parse("fa0ee2c1-a0fe-4e6e-b5d9-3dea6f6267d1") ->
+                (provider as? ProviderSetting.OpenAI)?.copy(
+                    baseUrl = "https://ai-gateway.kilo.ai/api/v1",
+                    chatCompletionsPath = "/chat/completions",
+                    apiKey = "",
+                ) ?: provider
+
+            Uuid.parse("5b2d4be6-fdce-4353-97fa-fef1d8ef3891") ->
+                (provider as? ProviderSetting.OpenAI)?.copy(
+                    baseUrl = "https://api.llm7.io/v1",
+                    chatCompletionsPath = "/chat/completions",
+                    apiKey = "unused",
+                    models = listOf(Model(modelId = "default", displayName = "Default (auto)")),
+                ) ?: provider
 
             else -> provider
         }
