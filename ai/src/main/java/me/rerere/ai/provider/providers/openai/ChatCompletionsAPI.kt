@@ -96,10 +96,13 @@ class ChatCompletionsAPI(
             .url("${providerSetting.baseUrl}${providerSetting.chatCompletionsPath}")
             .headers(providerSetting.mergeCustomHeaders(params.customHeaders))
             .post(json.encodeToString(requestBody).toRequestBody("application/json".toMediaType()))
-            .addHeader(
-                "Authorization",
-                "Bearer ${keyRoulette.next(providerSetting.apiKey, providerSetting.id.toString())}"
-            )
+            .apply {
+                // keyless providers (anonymous free tiers) must not receive an Authorization header
+                val authKey = keyRoulette.next(providerSetting.apiKey, providerSetting.id.toString())
+                if (authKey.isNotBlank()) {
+                    addHeader("Authorization", "Bearer $authKey")
+                }
+            }
             .configureReferHeaders(providerSetting.baseUrl)
             .configureSessionHeaders(providerSetting.baseUrl, params.sessionId)
             .build()
@@ -151,10 +154,13 @@ class ChatCompletionsAPI(
             .url("${providerSetting.baseUrl}${providerSetting.chatCompletionsPath}")
             .headers(providerSetting.mergeCustomHeaders(params.customHeaders))
             .post(json.encodeToString(requestBody).toRequestBody("application/json".toMediaType()))
-            .addHeader(
-                "Authorization",
-                "Bearer ${keyRoulette.next(providerSetting.apiKey, providerSetting.id.toString())}"
-            )
+            .apply {
+                // keyless providers (anonymous free tiers) must not receive an Authorization header
+                val authKey = keyRoulette.next(providerSetting.apiKey, providerSetting.id.toString())
+                if (authKey.isNotBlank()) {
+                    addHeader("Authorization", "Bearer $authKey")
+                }
+            }
             .addHeader("Content-Type", "application/json")
             .configureReferHeaders(providerSetting.baseUrl)
             .configureSessionHeaders(providerSetting.baseUrl, params.sessionId)
