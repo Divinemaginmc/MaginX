@@ -286,6 +286,7 @@
   <string name="chat_page_no_conversations">No conversations</string>
   <string name="chat_page_regenerate_title">Regenerate title</string>
   <string name="chat_page_save">Save</string>
+  <string name="chat_page_select_model_first">Select a chat model first</string>
   <string name="chat_page_scroll_to_bottom">Scroll to bottom</string>
   <string name="chat_page_search_chats">Search Chats</string>
   <string name="chat_page_today">Today</string>
@@ -1943,7 +1944,6 @@
   <string name="chain_of_thought_summary_steps">Steps: %1$d</string>
   <string name="setting_display_page_swipe_to_conversation_map_title">Swipe Left for Conversation Map</string>
   <string name="setting_display_page_swipe_to_conversation_map_desc">Swipe left on the chat page to open the conversation map. Turn off to avoid opening it by accident while scrolling formulas or code</string>
-  <string name="maginx_built_on_rikka">Built on RikkaHub</string>
   <string name="maginx_nav_chat">Chat</string>
   <string name="maginx_nav_mcp">MCP &amp; Connectors</string>
   <string name="maginx_nav_assistants">Assistants</string>

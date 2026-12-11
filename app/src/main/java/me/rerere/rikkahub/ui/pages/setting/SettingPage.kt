@@ -185,11 +185,6 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                                 )
                             }
                         }
-                        Text(
-                            text = stringResource(R.string.maginx_built_on_rikka),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
                     }
                 },
                 scrollBehavior = scrollBehavior,

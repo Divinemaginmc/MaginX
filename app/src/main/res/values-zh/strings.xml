@@ -286,6 +286,7 @@
   <string name="chat_page_no_conversations">没有对话记录</string>
   <string name="chat_page_regenerate_title">重新生成标题</string>
   <string name="chat_page_save">保存</string>
+  <string name="chat_page_select_model_first">请先选择模型</string>
   <string name="chat_page_scroll_to_bottom">滚动到底部</string>
   <string name="chat_page_search_chats">搜索聊天</string>
   <string name="chat_page_today">今天</string>
@@ -1943,7 +1944,6 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="chain_of_thought_summary_steps">%1$d 个步骤</string>
   <string name="setting_display_page_swipe_to_conversation_map_title">左滑进入对话地图</string>
   <string name="setting_display_page_swipe_to_conversation_map_desc">在聊天页向左滑动打开对话地图。关闭后可避免滑动公式或代码时误触</string>
-  <string name="maginx_built_on_rikka">基于 RikkaHub 构建</string>
   <string name="maginx_nav_chat">聊天</string>
   <string name="maginx_nav_mcp">MCP 与连接器</string>
   <string name="maginx_nav_assistants">助手</string>

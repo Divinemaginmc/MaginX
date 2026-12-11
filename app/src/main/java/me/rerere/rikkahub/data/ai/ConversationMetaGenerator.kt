@@ -10,6 +10,7 @@ import me.rerere.rikkahub.data.datastore.Settings
 import me.rerere.rikkahub.data.datastore.findModelById
 import me.rerere.rikkahub.data.datastore.findProvider
 import me.rerere.rikkahub.data.model.Conversation
+import me.rerere.rikkahub.data.model.getChatModelOf
 import me.rerere.rikkahub.utils.applyPlaceholders
 import java.util.Locale
 
@@ -19,9 +20,11 @@ class ConversationMetaGenerator(
     private val providerManager: ProviderManager,
     private val usageRecorder: UsageRecorder,
 ) {
-    /** 快速模型或它的提供商找不到时抛出异常，提示用户检查设置 */
+    /** 优先用快速模型；没选或已失效时回退到本会话的聊天模型，再退到任意可用模型，全部找不到才抛异常 */
     suspend fun generateTitle(settings: Settings, conversation: Conversation): String {
         val model = settings.findModelById(settings.fastModelId)
+            ?: settings.getChatModelOf(conversation)
+            ?: settings.providers.firstNotNullOfOrNull { provider -> provider.models.firstOrNull() }
             ?: throw IllegalStateException(context.getString(R.string.error_fast_model_not_found))
         val provider = model.findProvider(settings.providers)
             ?: throw IllegalStateException(context.getString(R.string.error_fast_model_provider_not_found))
@@ -37,9 +40,12 @@ class ConversationMetaGenerator(
             .trim()
     }
 
-    /** 没有配置快速模型时返回 null */
+    /** 没有任何可用模型时返回 null */
     suspend fun generateSuggestions(settings: Settings, conversation: Conversation): List<String>? {
-        val model = settings.findModelById(settings.fastModelId) ?: return null
+        val model = settings.findModelById(settings.fastModelId)
+            ?: settings.getChatModelOf(conversation)
+            ?: settings.providers.firstNotNullOfOrNull { provider -> provider.models.firstOrNull() }
+            ?: return null
         val provider = model.findProvider(settings.providers) ?: return null
         return generate(
             settings,
