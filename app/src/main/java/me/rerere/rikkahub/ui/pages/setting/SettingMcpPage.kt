@@ -85,6 +85,13 @@ import me.rerere.rikkahub.utils.writeClipboardText
 import me.rerere.ui.components.RikkaConfirmDialog
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.text.font.FontWeight
+import me.rerere.hugeicons.stroke.Package
+import me.rerere.hugeicons.stroke.Sparkles
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
+import androidx.compose.ui.graphics.vector.ImageVector
 
 @Composable
 fun SettingMcpPage(vm: SettingVM = koinViewModel()) {
@@ -157,6 +164,40 @@ fun SettingMcpPage(vm: SettingVM = koinViewModel()) {
                     bottom = innerPadding.calculateBottomPadding() + 16.dp,
                 )
             ) {
+                item(key = "skillsHub") {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.maginx_skills_plugins),
+                            style = MaterialTheme.typography.titleLarge.copy(
+                                fontWeight = FontWeight.SemiBold,
+                                shadow = Shadow(color = MaterialTheme.colorScheme.primary, blurRadius = 16f),
+                            ),
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(start = 4.dp, top = 4.dp, bottom = 4.dp),
+                        )
+                        ConnectorsHubRow(
+                            icon = HugeIcons.Sparkles,
+                            label = stringResource(R.string.maginx_hub_skills),
+                            onClick = { navController.navigate(Screen.Skills) },
+                        )
+                        ConnectorsHubRow(
+                            icon = HugeIcons.Package,
+                            label = stringResource(R.string.maginx_hub_plugins),
+                            onClick = { navController.navigate(Screen.Extensions) },
+                        )
+                        Text(
+                            text = stringResource(R.string.maginx_mcp_servers),
+                            style = MaterialTheme.typography.titleLarge.copy(
+                                fontWeight = FontWeight.SemiBold,
+                                shadow = Shadow(color = MaterialTheme.colorScheme.primary, blurRadius = 16f),
+                            ),
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(start = 4.dp, top = 12.dp, bottom = 4.dp),
+                        )
+                    }
+                }
                 items(mcpConfigs, key = { it.id }) { mcpConfig ->
                     McpServerItem(
                         item = mcpConfig,
@@ -467,6 +508,38 @@ private fun McpImportModal(
                     Text(stringResource(R.string.setting_mcp_page_import_confirm))
                 }
             }
+        }
+    }
+}
+
+
+@Composable
+private fun ConnectorsHubRow(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(16.dp),
+        color = CustomColors.listItemColors.containerColor,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(22.dp),
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.titleMedium,
+            )
         }
     }
 }

@@ -72,6 +72,7 @@ import me.rerere.rikkahub.ui.theme.ChatFontProvider
 import me.rerere.rikkahub.utils.plus
 import me.rerere.ui.components.ListSelectableItem
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shadow
@@ -504,42 +505,54 @@ private fun ChatListNormal(
                     .map { it.currentMessage }
             )
 
-            // MaginX welcome state for empty conversations
+            // ChatGPT-style starter home for empty conversations
             if (!loading && conversation.messageNodes.isEmpty()) {
+                val starters = conversation.chatSuggestions.ifEmpty {
+                    listOf(
+                        stringResource(R.string.maginx_starter_1),
+                        stringResource(R.string.maginx_starter_2),
+                        stringResource(R.string.maginx_starter_3),
+                    )
+                }
+                val starterEmojis = listOf("\ud83d\udca1", "\ud83c\udfa8", "\ud83d\udcda", "\ud83e\udedd")
                 Column(
                     modifier = Modifier
-                        .align(Alignment.Center)
-                        .padding(bottom = 88.dp),
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 32.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Image(
-                        painter = painterResource(R.drawable.maginx_logo),
-                        contentDescription = null,
-                        modifier = Modifier
-                            .size(88.dp)
-                            .clip(RoundedCornerShape(22.dp))
-                            .neonGlow(
-                                color = MaterialTheme.colorScheme.primary,
-                                elevation = 22.dp,
-                                shape = RoundedCornerShape(22.dp),
-                            ),
-                    )
                     Text(
-                        text = stringResource(R.string.maginx_welcome_title),
+                        text = stringResource(R.string.maginx_start_heading),
                         style = MaterialTheme.typography.headlineSmall.copy(
                             fontWeight = FontWeight.Bold,
-                            shadow = Shadow(color = MaterialTheme.colorScheme.primary, blurRadius = 20f),
+                            shadow = Shadow(color = MaterialTheme.colorScheme.primary, blurRadius = 18f),
                         ),
                         textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(bottom = 10.dp),
                     )
-                    Text(
-                        text = stringResource(R.string.maginx_welcome_desc),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(horizontal = 40.dp),
-                    )
+                    starters.take(4).forEachIndexed { index, suggestion ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 28.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .clickable { onClickSuggestion(suggestion) }
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = starterEmojis[index % starterEmojis.size],
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                            Text(
+                                text = suggestion,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                    }
                 }
             }
 

@@ -633,7 +633,7 @@
   <string name="setting_asr_configure_step_itn">逆文本归一化</string>
   <string name="setting_asr_configure_step_itn_desc">把口语数字转成阿拉伯数字（如「三百」→「300」），方便后续处理</string>
   <string name="setting_asr_configure_step_timestamp">返回时间戳</string>
-  <string name="setting_asr_configure_step_timestamp_desc">在 delta 事件里返回词级时间戳。rikkahub 当前不消费时间戳，默认关闭节省 token</string>
+  <string name="setting_asr_configure_step_timestamp_desc">在 delta 事件里返回词级时间戳。MaginX 当前不消费时间戳，默认关闭节省 token</string>
   <string name="setting_asr_configure_step_hotwords">热词</string>
   <string name="setting_asr_configure_step_hotwords_desc">逗号分隔的热词列表，提升专有名词、术语的识别准确率</string>
   <string name="setting_asr_page_add_provider">添加ASR提供商</string>
@@ -1944,11 +1944,17 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="chain_of_thought_summary_steps">%1$d 个步骤</string>
   <string name="setting_display_page_swipe_to_conversation_map_title">左滑进入对话地图</string>
   <string name="setting_display_page_swipe_to_conversation_map_desc">在聊天页向左滑动打开对话地图。关闭后可避免滑动公式或代码时误触</string>
-  <string name="maginx_welcome_title">欢迎使用 MaginX</string>
-  <string name="maginx_welcome_desc">开启新对话，或从侧边栏选择一个会话</string>
   <string name="maginx_built_on_rikka">基于 RikkaHub 构建</string>
   <string name="maginx_nav_chat">聊天</string>
   <string name="maginx_nav_mcp">MCP 与连接器</string>
   <string name="maginx_nav_assistants">助手</string>
   <string name="maginx_new_chat">新对话</string>
+  <string name="maginx_start_heading">从哪里开始？</string>
+  <string name="maginx_starter_1">写一个有反转的故事</string>
+  <string name="maginx_starter_2">用简单的话解释复杂的事</string>
+  <string name="maginx_starter_3">帮我规划这一周</string>
+  <string name="maginx_skills_plugins">技能与插件</string>
+  <string name="maginx_hub_skills">技能</string>
+  <string name="maginx_hub_plugins">插件</string>
+  <string name="maginx_mcp_servers">MCP 服务器</string>
 </resources>
