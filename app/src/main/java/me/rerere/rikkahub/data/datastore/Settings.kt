@@ -30,8 +30,8 @@ import kotlin.uuid.Uuid
 data class Settings(
     @Transient
     val init: Boolean = false,
-    val dynamicColor: Boolean = true,
-    val themeId: String = PresetThemes[0].id,
+    val dynamicColor: Boolean = false,
+    val themeId: String = "maginx-neon",
     val customThemes: List<CustomTheme> = emptyList(),
     val developerMode: Boolean = false,
     val displaySetting: DisplaySetting = DisplaySetting(),

@@ -439,6 +439,30 @@ fun ChatDrawerContent(
 
                 DrawerAction(
                     icon = {
+                        Icon(HugeIcons.McpServer, null)
+                    },
+                    label = {
+                        Text(stringResource(R.string.setting_page_mcp))
+                    },
+                    onClick = {
+                        navController.navigate(Screen.SettingMcp)
+                    },
+                )
+
+                DrawerAction(
+                    icon = {
+                        Icon(HugeIcons.Bookshelf01, null)
+                    },
+                    label = {
+                        Text(stringResource(R.string.setting_page_request_logs))
+                    },
+                    onClick = {
+                        navController.navigate(Screen.Log)
+                    },
+                )
+
+                DrawerAction(
+                    icon = {
                         Icon(HugeIcons.ChartColumn, "统计数据")
                     },
                     label = {
