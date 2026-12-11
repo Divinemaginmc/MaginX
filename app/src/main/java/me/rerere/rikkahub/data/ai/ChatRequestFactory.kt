@@ -232,6 +232,13 @@ class ChatRequestFactory(
         val assistant = turn.assistant
         val requestMessages = buildList {
             val system = buildString {
+                // MaginX 模式正文放在系统提示词最前面：只进请求，不进用户气泡
+                val modePrompt = MaginxModes.promptFor(context, turn.conversationId)
+                if (!modePrompt.isNullOrBlank()) {
+                    append(modePrompt)
+                    appendLine()
+                    appendLine()
+                }
                 val effectiveSystemPrompt =
                     if (assistant.allowConversationSystemPrompt && !turn.conversationSystemPrompt.isNullOrBlank()) {
                         turn.conversationSystemPrompt
