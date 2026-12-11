@@ -514,7 +514,7 @@ private fun ChatListNormal(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Image(
-                        painter = painterResource(R.mipmap.ic_launcher),
+                        painter = painterResource(R.drawable.maginx_logo),
                         contentDescription = null,
                         modifier = Modifier
                             .size(88.dp)
