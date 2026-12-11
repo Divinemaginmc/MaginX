@@ -1947,4 +1947,8 @@
   <string name="maginx_welcome_title">Welcome to MaginX</string>
   <string name="maginx_welcome_desc">Start a new conversation or select a chat from the sidebar.</string>
   <string name="maginx_built_on_rikka">Built on RikkaHub</string>
+  <string name="maginx_nav_chat">Chat</string>
+  <string name="maginx_nav_mcp">MCP &amp; Connectors</string>
+  <string name="maginx_nav_assistants">Assistants</string>
+  <string name="maginx_new_chat">New Chat</string>
 </resources>

@@ -1947,4 +1947,8 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="maginx_welcome_title">欢迎使用 MaginX</string>
   <string name="maginx_welcome_desc">开启新对话，或从侧边栏选择一个会话</string>
   <string name="maginx_built_on_rikka">基于 RikkaHub 构建</string>
+  <string name="maginx_nav_chat">聊天</string>
+  <string name="maginx_nav_mcp">MCP 与连接器</string>
+  <string name="maginx_nav_assistants">助手</string>
+  <string name="maginx_new_chat">新对话</string>
 </resources>

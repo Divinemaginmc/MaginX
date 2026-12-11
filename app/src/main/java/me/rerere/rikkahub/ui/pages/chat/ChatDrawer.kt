@@ -114,6 +114,11 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import me.rerere.rikkahub.ui.components.ui.neonGlow
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.graphics.Color
+import me.rerere.hugeicons.stroke.Brain02
+import me.rerere.hugeicons.stroke.BubbleChat
+import me.rerere.hugeicons.stroke.PlusSign
 
 @Composable
 fun ChatDrawerContent(
@@ -232,6 +237,35 @@ fun ChatDrawerContent(
                         fontWeight = FontWeight.Bold,
                         shadow = Shadow(color = MaterialTheme.colorScheme.primary, blurRadius = 14f),
                     ),
+                )
+            }
+
+            // ChatGPT-style top navigation
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                DrawerNavPill(
+                    label = stringResource(R.string.maginx_nav_chat),
+                    icon = HugeIcons.BubbleChat,
+                    onClick = { navigateToChatPage(navController, current.id) },
+                )
+                DrawerNavRow(
+                    label = stringResource(R.string.maginx_nav_mcp),
+                    icon = HugeIcons.McpServer,
+                    onClick = { navController.navigate(Screen.SettingMcp) },
+                )
+                DrawerNavRow(
+                    label = stringResource(R.string.maginx_nav_assistants),
+                    icon = HugeIcons.Brain02,
+                    onClick = { navController.navigate(Screen.Assistant) },
+                )
+                DrawerNavRow(
+                    label = stringResource(R.string.setting_page_request_logs),
+                    icon = HugeIcons.Bookshelf01,
+                    onClick = { navController.navigate(Screen.Log) },
+                )
+                DrawerNavRow(
+                    label = stringResource(R.string.settings),
+                    icon = HugeIcons.Settings03,
+                    onClick = { navController.navigate(Screen.Setting) },
                 )
             }
 
@@ -425,21 +459,6 @@ fun ChatDrawerContent(
                     .fillMaxWidth()
                     .padding(horizontal = 8.dp)
             ) {
-                DrawerAction(
-                    icon = {
-                        Icon(
-                            imageVector = HugeIcons.LookTop,
-                            contentDescription = stringResource(R.string.assistant_page_title)
-                        )
-                    },
-                    label = {
-                        Text(stringResource(R.string.assistant_page_title))
-                    },
-                    onClick = {
-                        navController.navigate(Screen.Assistant)
-                    },
-                )
-
                 Box {
                     DrawerAction(
                         icon = {
@@ -481,30 +500,6 @@ fun ChatDrawerContent(
 
                 DrawerAction(
                     icon = {
-                        Icon(HugeIcons.McpServer, null)
-                    },
-                    label = {
-                        Text(stringResource(R.string.setting_page_mcp))
-                    },
-                    onClick = {
-                        navController.navigate(Screen.SettingMcp)
-                    },
-                )
-
-                DrawerAction(
-                    icon = {
-                        Icon(HugeIcons.Bookshelf01, null)
-                    },
-                    label = {
-                        Text(stringResource(R.string.setting_page_request_logs))
-                    },
-                    onClick = {
-                        navController.navigate(Screen.Log)
-                    },
-                )
-
-                DrawerAction(
-                    icon = {
                         Icon(HugeIcons.ChartColumn, "统计数据")
                     },
                     label = {
@@ -516,16 +511,43 @@ fun ChatDrawerContent(
                 )
 
                 Spacer(Modifier.weight(1f))
+            }
 
-                DrawerAction(
-                    icon = {
-                        Icon(HugeIcons.Settings03, null)
-                    },
-                    label = { Text(stringResource(R.string.settings)) },
-                    onClick = {
-                        navController.navigate(Screen.Setting)
-                    },
-                )
+            // Glowing New Chat pill (bottom of drawer)
+            Surface(
+                onClick = { navigateToChatPage(navController) },
+                shape = RoundedCornerShape(50),
+                color = Color.Transparent,
+                border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .neonGlow(
+                        color = MaterialTheme.colorScheme.primary,
+                        elevation = 12.dp,
+                        shape = RoundedCornerShape(50),
+                    ),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 12.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = HugeIcons.PlusSign,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.maginx_new_chat),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Medium,
+                    )
+                }
             }
         }
             Box(
@@ -1189,6 +1211,78 @@ private fun AssistantItem(
                     )
                 }
             }
+        }
+    }
+}
+
+
+@Composable
+private fun DrawerNavPill(
+    label: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier
+            .fillMaxWidth()
+            .neonGlow(
+                color = MaterialTheme.colorScheme.primary,
+                elevation = 12.dp,
+                shape = RoundedCornerShape(14.dp),
+            ),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+                tint = MaterialTheme.colorScheme.onPrimary,
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onPrimary,
+                fontWeight = FontWeight.Medium,
+            )
+        }
+    }
+}
+
+@Composable
+private fun DrawerNavRow(
+    label: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(14.dp),
+        color = Color.Transparent,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
         }
     }
 }
