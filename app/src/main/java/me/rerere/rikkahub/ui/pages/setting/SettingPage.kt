@@ -104,6 +104,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import me.rerere.rikkahub.BuildConfig
 import me.rerere.rikkahub.ui.components.ui.neonGlow
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.ui.text.style.TextOverflow
+import me.rerere.hugeicons.stroke.PencilEdit01
+import me.rerere.rikkahub.ui.components.ui.Greeting
+import me.rerere.rikkahub.ui.components.ui.UIAvatar
+import me.rerere.rikkahub.ui.hooks.EditStateContent
+import me.rerere.rikkahub.ui.hooks.useEditState
 
 @Composable
 fun SettingPage(vm: SettingVM = koinViewModel()) {
@@ -150,6 +158,40 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                 navigationIcon = {
                     BackButton()
                 },
+                actions = {
+                    Column(
+                        modifier = Modifier.padding(end = 16.dp),
+                        horizontalAlignment = Alignment.End,
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Text(
+                                text = "MaginX",
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(50))
+                                    .padding(horizontal = 6.dp, vertical = 1.dp),
+                            ) {
+                                Text(
+                                    text = "v${BuildConfig.VERSION_NAME}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                )
+                            }
+                        }
+                        Text(
+                            text = stringResource(R.string.maginx_built_on_rikka),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                },
                 scrollBehavior = scrollBehavior,
                 colors = CustomColors.topBarColors
             )
@@ -164,6 +206,104 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
         ) {
             item("maginxBrand") {
                 MaginxIdentityHeader()
+            }
+
+            item("profile") {
+                val nicknameEditState = useEditState<String> { newNickname ->
+                    vm.updateSettings {
+                        it.copy(
+                            displaySetting = it.displaySetting.copy(
+                                userNickname = newNickname
+                            )
+                        )
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    UIAvatar(
+                        name = settings.displaySetting.userNickname.ifBlank { stringResource(R.string.user_default_name) },
+                        value = settings.displaySetting.userAvatar,
+                        onUpdate = { newAvatar ->
+                            vm.updateSettings {
+                                it.copy(
+                                    displaySetting = it.displaySetting.copy(
+                                        userAvatar = newAvatar
+                                    )
+                                )
+                            }
+                        },
+                        modifier = Modifier.size(56.dp),
+                    )
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Text(
+                                text = settings.displaySetting.userNickname.ifBlank { stringResource(R.string.user_default_name) },
+                                style = MaterialTheme.typography.titleMedium,
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Icon(
+                                imageVector = HugeIcons.PencilEdit01,
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .size(16.dp)
+                                    .clickable {
+                                        nicknameEditState.open(settings.displaySetting.userNickname)
+                                    },
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                        Greeting(
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
+                }
+                nicknameEditState.EditStateContent { nickname, onUpdate ->
+                AlertDialog(
+                    onDismissRequest = {
+                        nicknameEditState.dismiss()
+                    },
+                    title = {
+                        Text(stringResource(R.string.chat_page_edit_nickname))
+                    },
+                    text = {
+                        OutlinedTextField(
+                            value = nickname,
+                            onValueChange = onUpdate,
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            placeholder = { Text(stringResource(R.string.chat_page_nickname_placeholder)) }
+                        )
+                    },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                nicknameEditState.confirm()
+                            }
+                        ) {
+                            Text(stringResource(R.string.chat_page_save))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(
+                            onClick = {
+                                nicknameEditState.dismiss()
+                            }
+                        ) {
+                            Text(stringResource(R.string.chat_page_cancel))
+                        }
+                    }
+                )
+            }
             }
 
             if (settings.isNotConfigured()) {
@@ -468,41 +608,13 @@ private fun MaginxIdentityHeader() {
             painter = painterResource(R.drawable.maginx_logo),
             contentDescription = null,
             modifier = Modifier
-                .size(76.dp)
-                .clip(RoundedCornerShape(18.dp))
+                .size(88.dp)
+                .clip(RoundedCornerShape(22.dp))
                 .neonGlow(
                     color = MaterialTheme.colorScheme.primary,
-                    elevation = 18.dp,
-                    shape = RoundedCornerShape(18.dp),
+                    elevation = 22.dp,
+                    shape = RoundedCornerShape(22.dp),
                 ),
-        )
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(
-                text = "MaginX",
-                style = MaterialTheme.typography.headlineSmall.copy(
-                    fontWeight = FontWeight.Bold,
-                    shadow = Shadow(color = MaterialTheme.colorScheme.primary, blurRadius = 16f),
-                ),
-            )
-            Box(
-                modifier = Modifier
-                    .background(MaterialTheme.colorScheme.primaryContainer, RoundedCornerShape(50))
-                    .padding(horizontal = 8.dp, vertical = 2.dp),
-            ) {
-                Text(
-                    text = "v${BuildConfig.VERSION_NAME}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                )
-            }
-        }
-        Text(
-            text = stringResource(R.string.maginx_built_on_rikka),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

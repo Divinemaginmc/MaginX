@@ -49,6 +49,7 @@ import me.rerere.rikkahub.ui.theme.CustomColors
 import androidx.compose.foundation.border
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.text.font.FontWeight
 
 private val CardGroupCorner = 20.dp
 private val CardGroupItemSpacing = 2.dp
@@ -336,11 +337,12 @@ fun CardGroup(
         if (title != null) {
             CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) {
                 ProvideTextStyle(
-                    MaterialTheme.typography.titleSmallEmphasized.copy(
-                        shadow = Shadow(color = MaterialTheme.colorScheme.primary, blurRadius = 16f),
+                    MaterialTheme.typography.titleLarge.copy(
+                        fontWeight = FontWeight.SemiBold,
+                        shadow = Shadow(color = MaterialTheme.colorScheme.primary, blurRadius = 20f),
                     ),
                 ) {
-                    Box(modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 8.dp)) {
+                    Box(modifier = Modifier.padding(start = 4.dp, top = 14.dp, bottom = 10.dp)) {
                         title()
                     }
                 }
