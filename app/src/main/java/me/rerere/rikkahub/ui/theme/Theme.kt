@@ -4,6 +4,7 @@ import android.os.Build
 import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -16,6 +17,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
@@ -106,6 +108,13 @@ fun RikkahubTheme(
     ) {
         MaterialExpressiveTheme(
             colorScheme = colorSchemeConverted,
+            shapes = Shapes(
+                extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(10.dp),
+                small = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+                medium = androidx.compose.foundation.shape.RoundedCornerShape(20.dp),
+                large = androidx.compose.foundation.shape.RoundedCornerShape(26.dp),
+                extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(32.dp),
+            ),
             typography = Typography,
             content = content,
             motionScheme = MotionScheme.expressive()

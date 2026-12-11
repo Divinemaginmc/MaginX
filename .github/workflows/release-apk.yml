@@ -1,0 +1,129 @@
+name: Release APK
+
+# Builds the debug APK and attaches the raw .apk to a GitHub Release for the pushed tag.
+# Version tags (x.y.z) are owned by release.yml and ignored here.
+on:
+  push:
+    tags-ignore:
+      - '[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to publish the APK under'
+        required: false
+        default: 'baseline'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Set up pnpm for web-ui build
+        run: |
+          npm install -g pnpm@10
+          cd web-ui
+          pnpm install --frozen-lockfile
+
+      - name: Create dummy google-services.json
+        run: |
+          PKG=$(grep -oE 'applicationId\s*=?\s*"[^"]+"' app/build.gradle* | head -n 1 | sed -E 's/.*"([^"]+)".*/\1/')
+          [ -n "$PKG" ] || PKG="me.rerere.rikkahub"
+          cat > app/google-services.json << JSON
+          {
+            "project_info": {
+              "project_number": "100000000000",
+              "project_id": "maginx-debug",
+              "storage_bucket": "https://appspot.com"
+            },
+            "client": [
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:100000000000:android:0000000000000000000000",
+                  "android_client_info": {
+                    "package_name": "${PKG}"
+                  }
+                },
+                "api_key": [
+                  {
+                    "current_key": "AIzaSyDummyDebugKey000000000000000000"
+                  }
+                ]
+              },
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:100000000000:android:0000000000000000000001",
+                  "android_client_info": {
+                    "package_name": "${PKG}.debug"
+                  }
+                },
+                "api_key": [
+                  {
+                    "current_key": "AIzaSyDummyDebugKey000000000000000000"
+                  }
+                ]
+              },
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:100000000000:android:0000000000000000000002",
+                  "android_client_info": {
+                    "package_name": "${PKG}.release"
+                  }
+                },
+                "api_key": [
+                  {
+                    "current_key": "AIzaSyDummyDebugKey000000000000000000"
+                  }
+                ]
+              }
+            ],
+            "configuration_version": "1"
+          }
+          JSON
+
+      - name: Build debug APK
+        run: |
+          chmod +x gradlew
+          set +e
+          ./gradlew assembleGithubDebug > build.log 2>&1
+          ec=$?
+          set -e
+          tail -n 40 build.log
+          if [ "$ec" -ne 0 ]; then
+            # annotations cap near 4KB — send only the FAILURE section (fallback: log tail)
+            section=$(awk '/FAILURE:|What went wrong:/{f=1} f' build.log | head -c 3400)
+            if [ -z "$section" ]; then section=$(tail -c 3400 build.log); fi
+            echo "::error title=Gradle build failed (exit $ec)::$(printf '%s' "$section" | tr '\n' '|')"
+            exit "$ec"
+          fi
+
+      - name: Publish raw APK to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          TAG="${REF_TAG:-${INPUT_TAG:-baseline}}"
+          APK=$(ls app/build/outputs/apk/github/debug/*.apk | head -n 1)
+          test -n "$APK" && test -f "$APK"
+          echo "Publishing $APK to release $TAG"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
+              --title "$TAG" \
+              --notes "Debug APK built from ${GITHUB_SHA} (${GITHUB_REF_NAME})" \
+              "$APK"
+          fi
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'

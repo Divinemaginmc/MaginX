@@ -17,9 +17,9 @@ import me.rerere.search.SearchService.Companion.json
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 
-private const val TAG = "RikkaHubSearchService"
+private const val TAG = "MaginXSearchService"
 
-object RikkaHubSearchService : SearchService<SearchServiceOptions.RikkaHubOptions> {
+object MaginXSearchService : SearchService<SearchServiceOptions.RikkaHubOptions> {
     override val name: String = "RikkaHub"
 
     @Composable

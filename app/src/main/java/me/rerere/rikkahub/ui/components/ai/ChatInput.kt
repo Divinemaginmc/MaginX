@@ -128,6 +128,8 @@ fun ChatInput(
     // 会话视角下的助手和模型：会话开始后以会话上固定的配置为准
     assistant: Assistant,
     chatModel: Model?,
+    // 模式条按会话选中 MaginX 模式
+    conversationId: Uuid,
     hazeState: HazeState,
     modifier: Modifier = Modifier,
     completionProviders: List<ChatCompletionProvider> = emptyList(),
@@ -239,6 +241,7 @@ fun ChatInput(
                 onFinishEdit = onFinishEditQueuedMessage,
                 onResume = onResumeMessageQueue,
             )
+            MaginxModeBar(conversationId = conversationId)
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()

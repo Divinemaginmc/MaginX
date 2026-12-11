@@ -71,6 +71,7 @@ import me.rerere.rikkahub.R
 import me.rerere.rikkahub.Screen
 import me.rerere.rikkahub.ui.context.LocalNavController
 import me.rerere.rikkahub.ui.context.LocalSettings
+import me.rerere.rikkahub.ui.context.LocalToaster
 import me.rerere.rikkahub.ui.context.Navigator
 import me.rerere.rikkahub.ui.modifier.onClick
 import me.rerere.rikkahub.ui.theme.AtomOneDarkPalette
@@ -78,9 +79,11 @@ import me.rerere.rikkahub.ui.theme.AtomOneLightPalette
 import me.rerere.rikkahub.ui.theme.JetbrainsMono
 import me.rerere.rikkahub.ui.theme.LocalDarkMode
 import me.rerere.rikkahub.utils.toDp
+import me.rerere.ui.toast.ToastType
 import me.rerere.ui.webview.WebView
 import me.rerere.ui.webview.WebViewContentCache
 import me.rerere.ui.webview.rememberWebViewState
+import org.json.JSONObject
 import kotlin.time.Clock
 
 private const val COLLAPSE_LINES = 10
@@ -365,6 +368,7 @@ private fun HighlightCodeActions(
     onTogglePreviewMode: () -> Unit = {},
 ) {
     val context = LocalContext.current
+    val toaster = LocalToaster.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
@@ -384,6 +388,31 @@ private fun HighlightCodeActions(
         ) {
             val iconSize = 16.dp
             val iconTint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+
+            // video-director 计划的 Check：校验 aspect / shots / clips，失败就提示重新生成
+            if (completeCodeBlock && language.equals("json", ignoreCase = true)) {
+                Text(
+                    text = "Check",
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp,
+                    color = iconTint,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(4.dp))
+                        .onClick {
+                            val errors = validateVideoPlan(code)
+                            if (errors.isEmpty()) {
+                                toaster.show("Check passed: video plan valid", type = ToastType.Success)
+                            } else {
+                                toaster.show(
+                                    message = errors.take(3).joinToString("; ") +
+                                        (if (errors.size > 3) " (+${errors.size - 3})" else ""),
+                                    type = ToastType.Error,
+                                )
+                            }
+                        }
+                        .padding(horizontal = 4.dp, vertical = 4.dp),
+                )
+            }
 
             Icon(
                 imageVector = HugeIcons.Download04,
@@ -470,6 +499,47 @@ private fun HighlightCodeActions(
             }
         }
     }
+}
+
+/**
+ * video-director 计划的 Check：JSON 能解析、aspect=9:16、shots 非空且每段时长 1.0..6.0、
+ * 运镜只允许 push_in/orbit/whip/static、clips 非空。返回错误列表，空列表 = 通过。
+ */
+private fun validateVideoPlan(code: String): List<String> {
+    val root = try {
+        JSONObject(code)
+    } catch (e: Exception) {
+        return listOf("invalid JSON: ${e.message ?: "parse error"}")
+    }
+    val errors = mutableListOf<String>()
+    if (root.optString("aspect") != "9:16") {
+        errors += "aspect must be 9:16"
+    }
+    val shots = root.optJSONArray("shots")
+    if (shots == null || shots.length() == 0) {
+        errors += "shots must be non-empty"
+    } else {
+        val cameras = setOf("push_in", "orbit", "whip", "static")
+        for (i in 0 until shots.length()) {
+            val shot = shots.optJSONObject(i)
+            if (shot == null) {
+                errors += "shots[$i] is not an object"
+                continue
+            }
+            val duration = shot.optDouble("duration")
+            if (duration.isNaN() || duration < 1.0 || duration > 6.0) {
+                errors += "shots[$i].duration must be 1.0..6.0"
+            }
+            if (shot.optString("camera") !in cameras) {
+                errors += "shots[$i].camera must be push_in|orbit|whip|static"
+            }
+        }
+    }
+    val clips = root.optJSONArray("clips")
+    if (clips == null || clips.length() == 0) {
+        errors += "clips must be non-empty"
+    }
+    return errors
 }
 
 @Composable
