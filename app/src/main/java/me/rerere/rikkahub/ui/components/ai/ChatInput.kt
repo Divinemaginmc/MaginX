@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -158,7 +159,7 @@ fun ChatInput(
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
 
-    val containerShape = RoundedCornerShape(40.dp)
+    val containerShape = RoundedCornerShape(26.dp)
     val modelListState = rememberModelListState(
         modelId = chatModel?.id,
         providers = settings.providers,
@@ -281,25 +282,23 @@ fun ChatInput(
                         assistant = assistant,
                         completionProviders = completionProviders,
                         onSendMessage = { sendMessage() },
-                    )
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Row(
-                            modifier = Modifier.weight(1f),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(2.dp),
-                        ) {
+                        leading = {
+                            ActionIconButton(
+                                onClick = onMoreClick
+                            ) {
+                                Icon(
+                                    imageVector = HugeIcons.Add01,
+                                    contentDescription = stringResource(R.string.more_options)
+                                )
+                            }
+                        },
+                        trailing = {
                             Row(
                                 modifier = Modifier
-                                    .weight(1f, fill = false)
+                                    .widthIn(max = 148.dp)
                                     .horizontalScroll(rememberScrollState()),
-                                horizontalArrangement = Arrangement.spacedBy(2.dp)
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(2.dp),
                             ) {
                                 // Model Picker
                                 ModelSelectorButton(
@@ -318,68 +317,59 @@ fun ChatInput(
                                         onlyIcon = true,
                                     )
                                 }
-                            }
 
-                            if (runningBackgroundTasks > 0) {
-                                BackgroundTasksButton(
-                                    running = runningBackgroundTasks,
-                                    onClick = onShowBackgroundTasks,
-                                )
-                            }
-                        }
+                                if (runningBackgroundTasks > 0) {
+                                    BackgroundTasksButton(
+                                        running = runningBackgroundTasks,
+                                        onClick = onShowBackgroundTasks,
+                                    )
+                                }
 
-                        ActionIconButton(
-                            onClick = onMoreClick
-                        ) {
-                            Icon(
-                                imageVector = HugeIcons.Add01,
-                                contentDescription = stringResource(R.string.more_options)
-                            )
-                        }
-
-                        if (!voiceState.isActive && (asrState.isAvailable || asrState.isRecording)) {
-                            AsrButton(
-                                state = asrState,
-                                onClick = {
-                                    when (asrState.status) {
-                                        ASRStatus.Listening -> asr.stop()
-                                        ASRStatus.Idle, ASRStatus.Error -> {
-                                            if (!asrPermission.allRequiredPermissionsGranted) {
-                                                asrPermission.requestPermissions()
-                                            } else {
-                                                asrBaseText = state.textContent.text.toString()
-                                                asr.start { transcript ->
-                                                    val spacer =
-                                                        if (asrBaseText.isBlank() || transcript.isBlank()) "" else " "
-                                                    state.setMessageText(asrBaseText + spacer + transcript)
+                                if (!voiceState.isActive && (asrState.isAvailable || asrState.isRecording)) {
+                                    AsrButton(
+                                        state = asrState,
+                                        onClick = {
+                                            when (asrState.status) {
+                                                ASRStatus.Listening -> asr.stop()
+                                                ASRStatus.Idle, ASRStatus.Error -> {
+                                                    if (!asrPermission.allRequiredPermissionsGranted) {
+                                                        asrPermission.requestPermissions()
+                                                    } else {
+                                                        asrBaseText = state.textContent.text.toString()
+                                                        asr.start { transcript ->
+                                                            val spacer =
+                                                                if (asrBaseText.isBlank() || transcript.isBlank()) "" else " "
+                                                            state.setMessageText(asrBaseText + spacer + transcript)
+                                                        }
+                                                    }
                                                 }
+
+                                                ASRStatus.Connecting, ASRStatus.Stopping -> {}
                                             }
                                         }
-
-                                        ASRStatus.Connecting, ASRStatus.Stopping -> {}
-                                    }
+                                    )
                                 }
-                            )
-                        }
+                            }
 
-                        // 录音中熄屏会截断语音输入；两种情况共用一个，各放一个的话先结束的那个会清掉亮屏标记
-                        if (loading || asrState.isRecording) {
-                            KeepScreenOn()
-                        }
+                            // 录音中熄屏会截断语音输入；两种情况共用一个，各放一个的话先结束的那个会清掉亮屏标记
+                            if (loading || asrState.isRecording) {
+                                KeepScreenOn()
+                            }
 
-                        AnimatedVisibility(
-                            visible = !asrState.isRecording,
-                            enter = fadeIn() + scaleIn(),
-                            exit = fadeOut() + scaleOut(),
-                        ) {
-                            SendButton(
-                                loading = loading,
-                                empty = state.isEmpty(),
-                                onClick = { sendMessage() },
-                                onLongClick = { sendMessageWithoutAnswer() },
-                            )
-                        }
-                    }
+                            AnimatedVisibility(
+                                visible = !asrState.isRecording,
+                                enter = fadeIn() + scaleIn(),
+                                exit = fadeOut() + scaleOut(),
+                            ) {
+                                SendButton(
+                                    loading = loading,
+                                    empty = state.isEmpty(),
+                                    onClick = { sendMessage() },
+                                    onLongClick = { sendMessageWithoutAnswer() },
+                                )
+                            }
+                        },
+                    )
                 }
             }
 
@@ -487,6 +477,8 @@ private fun TextInputRow(
     assistant: Assistant,
     completionProviders: List<ChatCompletionProvider>,
     onSendMessage: () -> Unit,
+    leading: @Composable RowScope.() -> Unit = {},
+    trailing: @Composable RowScope.() -> Unit = {},
 ) {
     val settings = LocalSettings.current
     val filesManager: FilesManager = koinInject()
@@ -496,10 +488,17 @@ private fun TextInputRow(
 
     var isEditingReasoning by remember { mutableStateOf(false) }
 
-    Column(
+    Row(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
+        leading()
+
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
         if (state.isEditing()) {
             Surface(
                 shape = RoundedCornerShape(16.dp),
@@ -627,7 +626,7 @@ private fun TextInputRow(
                 },
             shape = MaterialTheme.shapes.largeIncreased,
             textStyle = MaterialTheme.typography.bodyLarge,
-            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
             placeholder = {
                 Text(stringResource(R.string.chat_input_placeholder))
             },
@@ -682,6 +681,9 @@ private fun TextInputRow(
                 isEditingReasoning = false
             }
         }
+        }
+
+        trailing()
     }
 }
 
