@@ -53,6 +53,32 @@ jobs:
                     "current_key": "AIzaSyDummyDebugKey000000000000000000"
                   }
                 ]
+              },
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:100000000000:android:0000000000000000000001",
+                  "android_client_info": {
+                    "package_name": "${PKG}.debug"
+                  }
+                },
+                "api_key": [
+                  {
+                    "current_key": "AIzaSyDummyDebugKey000000000000000000"
+                  }
+                ]
+              },
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:100000000000:android:0000000000000000000002",
+                  "android_client_info": {
+                    "package_name": "${PKG}.release"
+                  }
+                },
+                "api_key": [
+                  {
+                    "current_key": "AIzaSyDummyDebugKey000000000000000000"
+                  }
+                ]
               }
             ],
             "configuration_version": "1"
