@@ -8,6 +8,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
+import me.rerere.ai.provider.Model
 import me.rerere.ai.provider.ProviderSetting
 import me.rerere.ai.provider.QuotaQuery
 import me.rerere.rikkahub.R
@@ -360,5 +361,38 @@ val DEFAULT_PROVIDERS = listOf(
             url = "{{baseUrl}}/platform/balance",
             resultPath = "balance_infos[0].total_available",
         ),
+    ),
+    // 免登录（keyless）免费端点：不要求注册填 key，模型随提供商预置
+    ProviderSetting.OpenAI(
+        id = Uuid.parse("fa0ee2c1-a0fe-4e6e-b5d9-3dea6f6267d1"),
+        name = "Kilo",
+        baseUrl = "https://kilo.ai",
+        chatCompletionsPath = "",
+        apiKey = "",
+        enabled = true,
+        builtIn = true,
+        models = listOf(
+            Model(modelId = "kilo-auto/free", displayName = "Kilo Auto (free)"),
+        ),
+        description = {
+            Text(text = "Keyless free endpoint, no sign-up. POSTs to the site root with model kilo-auto/free.")
+        },
+        shortDescription = { Text("Keyless free endpoint, no API key") },
+    ),
+    ProviderSetting.OpenAI(
+        id = Uuid.parse("5b2d4be6-fdce-4353-97fa-fef1d8ef3891"),
+        name = "LLM7",
+        baseUrl = "https://llm7.io",
+        chatCompletionsPath = "",
+        apiKey = "unused",
+        enabled = true,
+        builtIn = true,
+        models = listOf(
+            Model(modelId = "mistral-nemo", displayName = "Mistral Nemo"),
+        ),
+        description = {
+            Text(text = "Keyless free endpoint, no sign-up (ships a dummy bearer). POSTs to the site root with model mistral-nemo.")
+        },
+        shortDescription = { Text("Keyless free endpoint, no API key") },
     ),
 )
