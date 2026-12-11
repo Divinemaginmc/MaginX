@@ -15,6 +15,35 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
+      - name: Create dummy google-services.json
+        run: |
+          PKG=$(grep -oE 'applicationId\s*=?\s*"[^"]+"' app/build.gradle* | head -n 1 | sed -E 's/.*"([^"]+)".*/\1/')
+          [ -n "$PKG" ] || PKG="me.rerere.rikkahub"
+          cat > app/google-services.json << JSON
+          {
+            "project_info": {
+              "project_number": "100000000000",
+              "project_id": "maginx-debug",
+              "storage_bucket": "https://appspot.com"
+            },
+            "client": [
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:100000000000:android:0000000000000000000000",
+                  "android_client_info": {
+                    "package_name": "${PKG}"
+                  }
+                },
+                "api_key": [
+                  {
+                    "current_key": "AIzaSyDummyDebugKey000000000000000000"
+                  }
+                ]
+              }
+            ],
+            "configuration_version": "1"
+          }
+          JSON
       - name: Build debug APK
         run: |
           chmod +x gradlew
