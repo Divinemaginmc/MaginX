@@ -2,7 +2,7 @@
 
 **MaginX** is an open-source Android AI hub built for people who bring their own custom endpoints and want real work done on a **4 GB RAM** phone. Most mobile chat apps trap you inside one vendor, drown simple tasks in subscription tiers, or turn into slow web wrappers the second a thread gets long. MaginX aims for a sharper middle ground: native Android speed, bring-your-own endpoints, and focused modes that stay out of your way.
 
-Instead of rebuilding networking, storage, and MCP plumbing from scratch, MaginX stands on **RikkaHub** and layers clean workflows on top. Stories, companion chat, side-by-side endpoint checks, offline previews, and coding drafts all live in one thread list instead of five half-finished apps.
+Instead of rebuilding networking, storage, and MCP plumbing from scratch, MaginX stands on **Magin** and layers clean workflows on top. Stories, companion chat, side-by-side endpoint checks, offline previews, and coding drafts all live in one thread list instead of five half-finished apps.
 
 ## What Makes It Different
 
@@ -22,4 +22,4 @@ MaginX is in early active build: locking down a green debug APK baseline first, 
 
 ## License & Attribution
 
-MaginX builds on **RikkaHub** and follows **AGPL-3.0** requirements. Keep `LICENSE`, copyright notices, and source availability intact.
+MaginX follows **MIT** requirements. Keep `LICENSE`, copyright notices, and source availability intact.
