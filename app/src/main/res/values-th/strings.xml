@@ -567,7 +567,6 @@
   <string name="regenerate">สร้างใหม่</string>
   <string name="regenerate_confirm_message">คุณแน่ใจหรือไม่ว่าต้องการสร้างข้อความนี้ใหม่ ข้อความทั้งหมดที่อยู่ด้านล่างข้อความนี้จะถูกลบ</string>
   <string name="render_with_webview">แสดงผลด้วย WebView</string>
-  <string name="rikkahub_provider_description">บริการ AI ฟรีอย่างเป็นทางการ ใช้เงินสนับสนุนจากผู้ใช้เพื่อมอบโมเดลฟรีบางส่วนให้แก่ผู้ใช้ใหม่เป็นตัวเลือกสำรอง ไม่ต้องใช้ API key มีการจำกัดอัตราการใช้งานอย่างเข้มงวด หากคุณได้ซื้อบริการจากผู้ให้บริการเองแล้ว โปรดใช้ผู้ให้บริการของคุณเองให้มากที่สุด</string>
   <string name="safe_mode_assistants">ผู้ช่วย</string>
   <string name="search_detail_name">ชื่อ</string>
   <string name="search_detail_password">รหัสผ่าน</string>
