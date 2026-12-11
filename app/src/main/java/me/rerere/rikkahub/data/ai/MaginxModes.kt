@@ -22,8 +22,11 @@ object MaginxModes {
     private const val TAG = "MaginxModes"
     private const val ASSET_DIR = "maginx/modes"
 
-    /** 模式条的顺序，与 assets/maginx/modes/<name>.md 一一对应 */
-    val all = listOf("story", "companion", "compare", "playground", "code", "godot")
+    /** 模式条的顺序，与 assets/maginx/modes/ 下的文件一一对应（video 的文件名是 video-director.md） */
+    val all = listOf("story", "companion", "compare", "playground", "code", "godot", "video")
+
+    /** 模式名 -> assets/maginx/modes/ 下的文件名（不含扩展名） */
+    private fun assetName(mode: String) = if (mode == "video") "video-director" else mode
 
     private var selected by mutableStateOf<Map<Uuid, String>>(emptyMap())
     private val textCache = ConcurrentHashMap<String, String>()
@@ -49,7 +52,7 @@ object MaginxModes {
         textCache[mode]?.let { return it }
         val text = try {
             withContext(Dispatchers.IO) {
-                context.assets.open("$ASSET_DIR/$mode.md").bufferedReader().use { it.readText() }
+                context.assets.open("$ASSET_DIR/${assetName(mode)}.md").bufferedReader().use { it.readText() }
             }
         } catch (e: CancellationException) {
             throw e
