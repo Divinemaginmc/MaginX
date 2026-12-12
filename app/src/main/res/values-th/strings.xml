@@ -1944,8 +1944,6 @@
   <string name="setting_display_page_swipe_to_conversation_map_desc">ปัดซ้ายบนหน้าแชทเพื่อเปิดแผนผังบทสนทนา ปิดเพื่อหลีกเลี่ยงการเปิดโดยไม่ตั้งใจขณะเลื่อนสูตรหรือโค้ด</string>
 
   <!-- MaginX translations -->
-  <string name="assistant_page_local_tools_phone_use_restart_service">ปิดแล้วเปิด "MaginX-Agent Phone Use" อีกครั้งในตั้งค่าการเข้าถึง</string>
-  <string name="assistant_page_local_tools_phone_use_service_stopped">ระบบหยุดบริการการเข้าถึงแล้วแม้ในตั้งค่าจะยังแสดงว่าเปิดอยู่ (บางเครื่องเป็นแบบนี้หลังปัดแอปออกจากแอปที่ใช้ล่าสุด) ปิดสวิตช์นี้แล้วเปิดใหม่เพื่อเปิดหน้าตั้งค่า จากนั้นปิดและเปิด "MaginX-Agent Phone Use" ตรงนั้น การปักหมุด MaginX-Agent ในแอปที่ใช้ล่าสุดและอนุญาตให้เริ่มอัตโนมัติจะป้องกันไม่ให้เกิดซ้ำ</string>
   <string name="backup_restore_failed_keep_original">กู้คืนข้อมูลสำรองไม่สำเร็จ ข้อมูลเดิมของคุณถูกเก็บไว้ กรุณาอิมพอร์ตข้อมูลสำรองอีกครั้ง</string>
   <string name="chat_select_model_first">กรุณาเลือกโมเดลก่อน</string>
   <string name="chat_stop_before_delete">หยุดสร้างก่อนลบข้อความ</string>
