@@ -41,6 +41,7 @@ import com.maginx.workspace.WorkspaceStorageArea
 import org.koin.compose.koinInject
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
+import com.maginx.agent.R
 
 /**
  * 工作区文本文件编辑/预览页.
