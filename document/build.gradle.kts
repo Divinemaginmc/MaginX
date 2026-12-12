@@ -1,9 +1,9 @@
 plugins {
-    id("rikkahub.android.library")
+    id("maginx.android.library")
 }
 
 android {
-    namespace = "me.rerere.document"
+    namespace = "com.maginx.document"
 
     defaultConfig {
         consumerProguardFiles("consumer-rules.pro")

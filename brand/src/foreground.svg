@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MaginX-Agent · mark layer (108dp canvas, content inside the 66dp safe circle)
+
+  The mark — "Spark X":
+  - Arm A: pure white, full-length, top-left to bottom-right.
+  - Arm B: violet→cyan "energy arm", bottom-left to top-right, drawn OVER arm A.
+  - Spark: a white 4-point star bursting from arm B's tip.
+
+  Rasterized by brand/build_icons.py (same numbers — keep both in sync).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 432 432">
+  <defs>
+    <linearGradient id="armB" x1="148.8" y1="283.2" x2="283.2" y2="148.8" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8B5CF6"/>
+      <stop offset="1" stop-color="#22D3EE"/>
+    </linearGradient>
+  </defs>
+  <path d="M148.8 148.8 L283.2 283.2" fill="none" stroke="#FFFFFF" stroke-width="58" stroke-linecap="round"/>
+  <path d="M283.2 148.8 L148.8 283.2" fill="none" stroke="url(#armB)" stroke-width="58" stroke-linecap="round"/>
+  <path d="M288.1 113.9
+           C290.2 134.9 297.1 141.8 318.1 143.9
+           C297.1 146.0 290.2 152.9 288.1 173.9
+           C286.0 152.9 279.1 146.0 258.1 143.9
+           C279.1 141.8 286.0 134.9 288.1 113.9 Z"
+        fill="#FFFFFF"/>
+</svg>

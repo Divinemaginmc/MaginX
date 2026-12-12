@@ -2,7 +2,7 @@ name: Debug APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, arena/238055f9-maginx]
   workflow_dispatch:
 
 jobs:
@@ -18,7 +18,7 @@ jobs:
       - name: Create dummy google-services.json
         run: |
           PKG=$(grep -oE 'applicationId\s*=?\s*"[^"]+"' app/build.gradle* | head -n 1 | sed -E 's/.*"([^"]+)".*/\1/')
-          [ -n "$PKG" ] || PKG="me.rerere.rikkahub"
+          [ -n "$PKG" ] || PKG="com.maginx.agent"
           cat > app/google-services.json << JSON
           {
             "project_info": {
