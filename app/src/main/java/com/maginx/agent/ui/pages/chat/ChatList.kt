@@ -278,11 +278,36 @@ private fun ChatListNormal(
     val currentOnClearTranslation by rememberUpdatedState(onClearTranslation)
     val currentOnToolApproval by rememberUpdatedState(onToolApproval)
     val currentOnToolAnswer by rememberUpdatedState(onToolAnswer)
-    val stableOnTranslate = remember { { message: UIMessage, locale: java.util.Locale -> currentOnTranslate?.invoke(message, locale) } }
-    val stableOnClearTranslation = remember { { message: UIMessage -> currentOnClearTranslation(message) } }
-    val stableOnToolApproval = remember { { id: String, approved: Boolean, reason: String -> currentOnToolApproval?.invoke(id, approved, reason) } }
-    val stableOnToolAnswer = remember { { id: String, answer: String -> currentOnToolAnswer?.invoke(id, answer) } }
-    val stableOnUpdate = remember { { node: MessageNode -> currentOnUpdateMessage(node) } }
+    val stableOnTranslate = remember {
+        { message: UIMessage, locale: java.util.Locale ->
+            currentOnTranslate?.invoke(message, locale)
+            Unit
+        }
+    }
+    val stableOnClearTranslation = remember {
+        { message: UIMessage ->
+            currentOnClearTranslation(message)
+            Unit
+        }
+    }
+    val stableOnToolApproval = remember {
+        { id: String, approved: Boolean, reason: String ->
+            currentOnToolApproval?.invoke(id, approved, reason)
+            Unit
+        }
+    }
+    val stableOnToolAnswer = remember {
+        { id: String, answer: String ->
+            currentOnToolAnswer?.invoke(id, answer)
+            Unit
+        }
+    }
+    val stableOnUpdate = remember {
+        { node: MessageNode ->
+            currentOnUpdateMessage(node)
+            Unit
+        }
+    }
     val density = LocalDensity.current
     val activity = LocalActivity.current as? com.maginx.agent.RouteActivity
     // 监听器只注册一次，设置和内边距要实时读：首次组合时设置可能还是 Settings.dummy()
@@ -411,10 +436,30 @@ private fun ChatListNormal(
                 val currentConversation by rememberUpdatedState(conversation)
                 // 每条消息的回调只创建一次(lambda 按引用比较, 每次重组生成新 lambda 会强制
                 // 所有可见消息重新组合); 回调内部经 holder 读取最新值, 行为与直接传参一致
-                val onRegenerateStable = remember(node.id) { { currentOnRegenerate(currentNode.currentMessage) } }
-                val onEditStable = remember(node.id) { { currentOnEdit(currentNode.currentMessage) } }
-                val onForkStable = remember(node.id) { { currentOnForkMessage(currentNode.currentMessage) } }
-                val onDeleteStable = remember(node.id) { { currentOnDelete(currentNode.currentMessage) } }
+                val onRegenerateStable = remember(node.id) {
+                    {
+                        currentOnRegenerate(currentNode.currentMessage)
+                        Unit
+                    }
+                }
+                val onEditStable = remember(node.id) {
+                    {
+                        currentOnEdit(currentNode.currentMessage)
+                        Unit
+                    }
+                }
+                val onForkStable = remember(node.id) {
+                    {
+                        currentOnForkMessage(currentNode.currentMessage)
+                        Unit
+                    }
+                }
+                val onDeleteStable = remember(node.id) {
+                    {
+                        currentOnDelete(currentNode.currentMessage)
+                        Unit
+                    }
+                }
                 val onShareStable = remember(node.id) {
                     {
                         // 默认选中从第一条到这一条
@@ -422,20 +467,27 @@ private fun ChatListNormal(
                             currentConversation.messageNodes.map { it.id }
                                 .subList(0, currentConversation.messageNodes.indexOf(currentNode) + 1)
                         )
+                        Unit
                     }
                 }
-                val onSelectChange = remember(node.id) {
+                // ListSelectableItem 要求 (Any) -> Unit, 必须带显式期望类型,
+                // 否则 lambda 会被推断成 (无参) -> Boolean (add/remove 的返回值)
+                val onSelectChange: (Any) -> Unit = remember(node.id) {
                     {
                         if (!selectedItems.contains(node.id)) {
                             selectedItems.add(node.id)
                         } else {
                             selectedItems.remove(node.id)
                         }
+                        Unit
                     }
                 }
                 val onToggleFavoriteStable = remember(node.id, onToggleFavorite != null) {
                     if (onToggleFavorite != null) {
-                        { currentOnToggleFavorite?.invoke(currentNode) }
+                        {
+                            currentOnToggleFavorite?.invoke(currentNode)
+                            Unit
+                        }
                     } else {
                         null
                     }
