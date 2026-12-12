@@ -72,13 +72,10 @@ fun MeshGradientBackground(
     val palette = remember(dark) {
         BlobPalette(
             baseGradient = if (dark) {
-                // 暗色:顶部深蓝,向下渐隐到接近纯黑
+                // 暗色:纯黑, 与聊天页黑底一致(要"smoked"质感, 不要彩色)
                 arrayOf(
-                    0.0f to Color(0xFF1B2A45),
-                    0.22f to Color(0xFF15223A),
-                    0.45f to Color(0xFF0D1626),
-                    0.65f to Color(0xFF0A0F18),
-                    1.0f to Color(0xFF080B12),
+                    0.0f to Color.Black,
+                    1.0f to Color.Black,
                 )
             } else {
                 // 亮色:顶部偏蓝,向下渐隐到白
@@ -90,14 +87,9 @@ fun MeshGradientBackground(
                     1.0f to Color(0xFFFFFFFF),
                 )
             },
-            // 光斑配色(蓝 / 青 / 淡蓝 / 暖色)及浓度,亮暗各一套
+            // 光斑配色(蓝 / 青 / 淡蓝 / 暖色)及浓度; 暗色模式不用光斑(纯黑底)
             blobs = if (dark) {
-                listOf(
-                    BlobSpec(Color(0xFF3E6FB0), 0.56f),
-                    BlobSpec(Color(0xFF2E7D74), 0.44f),
-                    BlobSpec(Color(0xFF4A6E96), 0.48f),
-                    BlobSpec(Color(0xFF7C5F9E), 0.32f),
-                )
+                emptyList()
             } else {
                 listOf(
                     BlobSpec(Color(0xFF9EC5F0), 0.72f),

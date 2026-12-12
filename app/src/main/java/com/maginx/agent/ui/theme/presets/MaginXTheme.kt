@@ -9,9 +9,10 @@ import com.maginx.agent.R
 import com.maginx.agent.ui.theme.PresetTheme
 
 /**
- * MaginX brand: deep indigo as the primary, cyan as the "energy" accent,
- * lavender-tinted light surfaces and an indigo-tinted near-black dark mode.
- * Source: #4F46E5 (tonal spot). This is the default theme.
+ * MaginX brand: indigo accent and lavender-tinted light surfaces; the dark
+ * mode is a smoked "optical glass" look — pure black base, neutral charcoal
+ * surfaces, one vivid blue accent (#3B82F6) and a cyan energy tint.
+ * This is the default theme.
  */
 val MaginXThemePreset by lazy {
     PresetTheme(
@@ -60,41 +61,43 @@ private val surfaceContainerLight = Color(0xFFF1EEF4)
 private val surfaceContainerHighLight = Color(0xFFEBE9EF)
 private val surfaceContainerHighestLight = Color(0xFFE6E3E9)
 
-private val primaryDark = Color(0xFFC0CAFF)
-private val onPrimaryDark = Color(0xFF2B3BAC)
-private val primaryContainerDark = Color(0xFF2B3BAC)
-private val onPrimaryContainerDark = Color(0xFFDEE0FF)
-private val secondaryDark = Color(0xFFC6C5DD)
-private val onSecondaryDark = Color(0xFF2F3041)
-private val secondaryContainerDark = Color(0xFF454659)
-private val onSecondaryContainerDark = Color(0xFFE2E1F9)
+// Smoked "optical glass" dark palette: pure black base, neutral charcoal
+// surfaces, one vivid blue accent (matches the target app's dark look).
+private val primaryDark = Color(0xFF3B82F6)
+private val onPrimaryDark = Color(0xFFFFFFFF)
+private val primaryContainerDark = Color(0xFF123A6B)
+private val onPrimaryContainerDark = Color(0xFFCFE3FF)
+private val secondaryDark = Color(0xFFA8ABB3)
+private val onSecondaryDark = Color(0xFF131418)
+private val secondaryContainerDark = Color(0xFF2A2B2F)
+private val onSecondaryContainerDark = Color(0xFFD8DAE0)
 private val tertiaryDark = Color(0xFF4CDDE8)
 private val onTertiaryDark = Color(0xFF00373D)
-private val tertiaryContainerDark = Color(0xFF005058)
+private val tertiaryContainerDark = Color(0xFF004B52)
 private val onTertiaryContainerDark = Color(0xFF9CF6FF)
 private val errorDark = Color(0xFFFFB4AB)
 private val onErrorDark = Color(0xFF690005)
 private val errorContainerDark = Color(0xFF93000A)
 private val onErrorContainerDark = Color(0xFFFFDAD6)
-private val backgroundDark = Color(0xFF12102A)
-private val onBackgroundDark = Color(0xFFE6E1E9)
-private val surfaceDark = Color(0xFF12102A)
-private val onSurfaceDark = Color(0xFFE6E1E9)
-private val surfaceVariantDark = Color(0xFF47464F)
-private val onSurfaceVariantDark = Color(0xFFC8C5D0)
-private val outlineDark = Color(0xFF928F99)
-private val outlineVariantDark = Color(0xFF47464F)
+private val backgroundDark = Color(0xFF000000)
+private val onBackgroundDark = Color(0xFFF5F5F7)
+private val surfaceDark = Color(0xFF000000)
+private val onSurfaceDark = Color(0xFFF5F5F7)
+private val surfaceVariantDark = Color(0xFF262628)
+private val onSurfaceVariantDark = Color(0xFFA1A1A6)
+private val outlineDark = Color(0xFF626266)
+private val outlineVariantDark = Color(0xFF3A3A3D)
 private val scrimDark = Color(0xFF000000)
-private val inverseSurfaceDark = Color(0xFFE6E1E9)
-private val inverseOnSurfaceDark = Color(0xFF303036)
-private val inversePrimaryDark = Color(0xFF3F51D6)
-private val surfaceDimDark = Color(0xFF12102A)
-private val surfaceBrightDark = Color(0xFF3B393F)
-private val surfaceContainerLowestDark = Color(0xFF0D0B1F)
-private val surfaceContainerLowDark = Color(0xFF1B1B21)
-private val surfaceContainerDark = Color(0xFF1F1E24)
-private val surfaceContainerHighDark = Color(0xFF2A292F)
-private val surfaceContainerHighestDark = Color(0xFF35343A)
+private val inverseSurfaceDark = Color(0xFFE5E5E7)
+private val inverseOnSurfaceDark = Color(0xFF303032)
+private val inversePrimaryDark = Color(0xFF6EA8FE)
+private val surfaceDimDark = Color(0xFF000000)
+private val surfaceBrightDark = Color(0xFF2E2E30)
+private val surfaceContainerLowestDark = Color(0xFF000000)
+private val surfaceContainerLowDark = Color(0xFF1A1A1C)
+private val surfaceContainerDark = Color(0xFF1E1E20)
+private val surfaceContainerHighDark = Color(0xFF262628)
+private val surfaceContainerHighestDark = Color(0xFF2E2E30)
 
 private val lightScheme = lightColorScheme(
     primary = primaryLight,
