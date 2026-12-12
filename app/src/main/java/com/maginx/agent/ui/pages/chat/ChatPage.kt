@@ -55,6 +55,7 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -821,27 +822,28 @@ private fun rememberNetworkOnline(): Boolean {
     val online = remember { mutableStateOf(true) }
     DisposableEffect(context) {
         val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+        var callback: ConnectivityManager.NetworkCallback? = null
         if (cm != null) {
-            val refresh = {
-                val caps = cm.activeNetwork?.let(cm::getNetworkCapabilities)
-                online.value = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) ?: false
-            }
-            refresh()
-            val callback = object : ConnectivityManager.NetworkCallback() {
-                override fun onAvailable(network: Network) = refresh()
-                override fun onLost(network: Network) = refresh()
-                override fun onCapabilitiesChanged(network: Network, nc: NetworkCapabilities) = refresh()
+            val conn = cm
+            callback = object : ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: Network) = setNetworkOnline(conn, online)
+                override fun onLost(network: Network) = setNetworkOnline(conn, online)
+                override fun onCapabilitiesChanged(network: Network, nc: NetworkCapabilities) = setNetworkOnline(conn, online)
             }
             try {
-                cm.registerDefaultNetworkCallback(callback)
+                conn.registerDefaultNetworkCallback(callback)
+                setNetworkOnline(conn, online)
             } catch (_: SecurityException) {
                 // 无权限时忽略,保持默认 online
             } catch (_: IllegalArgumentException) {
                 // 不支持默认网络回调时忽略
             }
-            onDispose {
+        }
+        // DisposableEffect 的最后一句必须是 onDispose(返回 DisposableEffectResult)
+        onDispose {
+            callback?.let { cb ->
                 try {
-                    cm.unregisterNetworkCallback(callback)
+                    cm?.unregisterNetworkCallback(cb)
                 } catch (_: IllegalArgumentException) {
                     // no-op
                 }
@@ -849,6 +851,11 @@ private fun rememberNetworkOnline(): Boolean {
         }
     }
     return online.value
+}
+
+private fun setNetworkOnline(cm: ConnectivityManager, online: MutableState<Boolean>) {
+    val caps = cm.activeNetwork?.let { cm.getNetworkCapabilities(it) }
+    online.value = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) ?: false
 }
 
 @Composable
