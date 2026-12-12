@@ -1,9 +1,9 @@
 plugins {
-    id("rikkahub.android.library")
+    id("maginx.android.library")
 }
 
 android {
-    namespace = "me.rerere.terminal"
+    namespace = "com.maginx.terminal"
 
     externalNativeBuild {
         cmake {
