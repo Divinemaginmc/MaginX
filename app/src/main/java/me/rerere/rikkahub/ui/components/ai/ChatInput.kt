@@ -29,12 +29,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -70,6 +69,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -122,6 +122,7 @@ import me.rerere.rikkahub.utils.SoundEffectPlayer
 import org.koin.compose.koinInject
 import me.rerere.rikkahub.ui.pages.chat.VoicePhase
 import me.rerere.rikkahub.ui.pages.chat.VoiceSessionState
+import kotlin.math.max
 import kotlin.uuid.Uuid
 import me.rerere.rikkahub.ui.components.ui.neonGlow
 
@@ -216,18 +217,26 @@ fun ChatInput(
     val imeInsets = WindowInsets.ime
     Surface(
         color = Color.Transparent,
-        modifier = Modifier.drawWithCache {
-            val brush = Brush.verticalGradient(
-                colors = listOf(scrimColor.copy(alpha = 0f), scrimColor),
-                startY = 0f,
-                endY = (size.height - imeInsets.getBottom(this)).coerceAtLeast(1f),
-            )
-            onDrawBehind { drawRect(brush) }
-        },
+        modifier = Modifier
+            // 键盘弹出时整条输入区靠位移浮到键盘上方：布局高度不变，消息列表不用每帧重新测量
+            .graphicsLayer {
+                translationY = -max(
+                    0,
+                    imeInsets.getBottom(this) - WindowInsets.navigationBars.getBottom(this),
+                ).toFloat()
+            }
+            .drawWithCache {
+                val brush = Brush.verticalGradient(
+                    colors = listOf(scrimColor.copy(alpha = 0f), scrimColor),
+                    startY = 0f,
+                    endY = size.height.coerceAtLeast(1f),
+                )
+                onDrawBehind { drawRect(brush) }
+            },
     ) {
         Column(
             modifier = modifier
-                .windowInsetsPadding(WindowInsets.ime.union(WindowInsets.navigationBars))
+                .navigationBarsPadding()
                 .padding(horizontal = 8.dp)
                 .padding(bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -629,7 +638,10 @@ private fun TextInputRow(
             textStyle = MaterialTheme.typography.bodyLarge,
             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
             placeholder = {
-                Text(stringResource(R.string.chat_input_placeholder))
+                Text(
+                    text = stringResource(R.string.chat_input_placeholder),
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
+                )
             },
             lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 5),
             keyboardOptions = KeyboardOptions(

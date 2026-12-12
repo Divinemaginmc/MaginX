@@ -18,6 +18,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.animation.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -337,19 +338,22 @@ class RouteActivity : ComponentActivity() {
                         // 同一帧内连续两次返回时 NavDisplay 的返回状态还没更新，会多回调一次，不加判断会把栈弹空
                         onBack = { if (backStack.size > 1) backStack.removeLastOrNull() },
                         transitionSpec = {
-                            if (backStack.size == 1) fadeIn() togetherWith fadeOut()
+                            if (backStack.size == 1) fadeIn(tween(200)) togetherWith fadeOut(tween(200))
                             else {
-                                slideInHorizontally { it } togetherWith
-                                    slideOutHorizontally { -it / 2 } + scaleOut(targetScale = 0.7f) + fadeOut()
+                                slideInHorizontally(animationSpec = tween(200)) { it } togetherWith
+                                    slideOutHorizontally(animationSpec = tween(200)) { -it / 2 } +
+                                    scaleOut(targetScale = 0.7f, animationSpec = tween(200)) + fadeOut(tween(200))
                             }
                         },
                         popTransitionSpec = {
-                            slideInHorizontally { -it / 2 } + scaleIn(initialScale = 0.7f) + fadeIn() togetherWith
-                                slideOutHorizontally { it }
+                            slideInHorizontally(animationSpec = tween(200)) { -it / 2 } +
+                                scaleIn(initialScale = 0.7f, animationSpec = tween(200)) + fadeIn(tween(200)) togetherWith
+                                slideOutHorizontally(animationSpec = tween(200)) { it }
                         },
                         predictivePopTransitionSpec = {
-                            slideInHorizontally { -it / 2 } + scaleIn(initialScale = 0.7f) + fadeIn() togetherWith
-                                slideOutHorizontally { it }
+                            slideInHorizontally(animationSpec = tween(200)) { -it / 2 } +
+                                scaleIn(initialScale = 0.7f, animationSpec = tween(200)) + fadeIn(tween(200)) togetherWith
+                                slideOutHorizontally(animationSpec = tween(200)) { it }
                         },
                         entryProvider = entryProvider {
                             entry<Screen.Chat>(

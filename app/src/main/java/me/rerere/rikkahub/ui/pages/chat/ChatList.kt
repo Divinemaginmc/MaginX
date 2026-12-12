@@ -8,9 +8,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -54,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
+import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.delay
@@ -300,6 +304,14 @@ private fun ChatListNormal(
     // 自动跟随键盘滚动
     ImeLazyListAutoScroller(lazyListState = state, canScroll = scrollAnchor::allowsImeScroll)
 
+    // 键盘高度（px）：列表视口不随键盘缩放（避免每帧重新测量消息），
+    // 改为把末尾占位撑高到键盘高度提供滚动范围，ImeLazyListAutoScroller 按同样的量滚动
+    val imeBottomPx = remember { mutableStateOf(0) }
+    LaunchedEffect(Unit) {
+        val ime = WindowInsets.ime
+        snapshotFlow { ime.getBottom(density) }.collect { imeBottomPx.value = it }
+    }
+
     // 发送后用户消息置顶，最后一条消息把下面不够一屏的部分用空白补上
     val lastNodeMinHeight = scrollAnchor.rememberLastNodeMinHeight(
         listState = state,
@@ -452,12 +464,12 @@ private fun ChatListNormal(
                 }
             }
 
-            // 为了能正确滚动到这
+            // 为了能正确滚动到这；键盘弹出时把占位撑到键盘高度，给跟随滚动留出范围
             item(ScrollBottomKey) {
                 Spacer(
                     Modifier
                         .fillMaxWidth()
-                        .height(5.dp)
+                        .height(5.dp + with(LocalDensity.current) { imeBottomPx.value.toDp() })
                 )
             }
             }
@@ -475,6 +487,7 @@ private fun ChatListNormal(
                 onClearAllErrors = onClearAllErrors,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
+                    .imePadding()
                     .zIndex(5f)
             )
 
@@ -518,6 +531,7 @@ private fun ChatListNormal(
                 Column(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
+                        .imePadding()
                         .padding(bottom = 32.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(6.dp),

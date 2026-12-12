@@ -28,12 +28,11 @@ fun ImeLazyListAutoScroller(
         snapshotFlow {
             ime.getBottom(localDensity)
         }.collect { keyboardHeight ->
-            if (keyboardHeight > 0) {
-                val delta = keyboardHeight - imeHeigh
-                if (currentCanScroll(delta)) {
-                    lazyListState.scrollBy(delta.toFloat())
-                }
-                imeHeigh = keyboardHeight
+            // 高度始终记账（含收起到 0），否则再次弹出时按旧高度算 delta 会漏滚
+            val delta = keyboardHeight - imeHeigh
+            imeHeigh = keyboardHeight
+            if (keyboardHeight > 0 && currentCanScroll(delta)) {
+                lazyListState.scrollBy(delta.toFloat())
             }
         }
     }
