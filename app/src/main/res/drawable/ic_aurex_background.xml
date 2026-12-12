@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  AURORA X — adaptive-icon background. A deep titanium-night field with a faint diagonal
+  aurora sheen (upper-left glow toward the base). Full-bleed 108 canvas.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+  <!-- Base field -->
+  <path android:pathData="M0,0 H108 V108 H0 Z">
+    <aapt:attr name="android:fillColor">
+      <gradient
+          android:type="linear"
+          android:startX="0"
+          android:startY="0"
+          android:endX="108"
+          android:endY="108"
+          android:startColor="#121C29"
+          android:centerColor="#0C141D"
+          android:endColor="#070B11" />
+    </aapt:attr>
+  </path>
+
+  <!-- Faint aurora glow, upper-left -->
+  <path android:pathData="M0,0 H108 V108 H0 Z">
+    <aapt:attr name="android:fillColor">
+      <gradient
+          android:type="radial"
+          android:centerX="34"
+          android:centerY="30"
+          android:gradientRadius="80"
+          android:startColor="#12332F"
+          android:endColor="#12332F"
+          android:startAlpha="0.55"
+          android:endAlpha="0.0" />
+    </aapt:attr>
+  </path>
+</vector>

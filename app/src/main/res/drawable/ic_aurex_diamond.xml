@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  AURORA X — the reusable diamond symbol (the luminous crossing). 24dp identity mark for
+  bullets, badges, favicons-in-app and small accents. A soft glow diamond, a mint diamond and
+  a white core.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+
+  <path
+      android:pathData="M12,3.5 L20.5,12 L12,20.5 L3.5,12 Z"
+      android:fillColor="#8FF2E1"
+      android:fillAlpha="0x33" />
+
+  <path
+      android:pathData="M12,5.5 L18.5,12 L12,18.5 L5.5,12 Z"
+      android:fillColor="#8FF2E1" />
+
+  <path
+      android:pathData="M12,8.5 L15.5,12 L12,15.5 L8.5,12 Z"
+      android:fillColor="#FFFFFF" />
+</vector>
