@@ -306,10 +306,10 @@ private fun ChatListNormal(
 
     // 键盘高度（px）：列表视口不随键盘缩放（避免每帧重新测量消息），
     // 改为把末尾占位撑高到键盘高度提供滚动范围，ImeLazyListAutoScroller 按同样的量滚动
+    val imeInsetsForSpacer = WindowInsets.ime
     val imeBottomPx = remember { mutableStateOf(0) }
     LaunchedEffect(Unit) {
-        val ime = WindowInsets.ime
-        snapshotFlow { ime.getBottom(density) }.collect { imeBottomPx.value = it }
+        snapshotFlow { imeInsetsForSpacer.getBottom(density) }.collect { imeBottomPx.value = it }
     }
 
     // 发送后用户消息置顶，最后一条消息把下面不够一屏的部分用空白补上

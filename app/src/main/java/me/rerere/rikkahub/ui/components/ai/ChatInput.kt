@@ -215,6 +215,7 @@ fun ChatInput(
     // 底部渐变遮罩：从输入区顶部一直过渡到屏幕底部（键盘弹出时到键盘上沿），避免消息透到系统导航栏
     val scrimColor = MaterialTheme.colorScheme.background
     val imeInsets = WindowInsets.ime
+    val navInsets = WindowInsets.navigationBars
     Surface(
         color = Color.Transparent,
         modifier = Modifier
@@ -222,7 +223,7 @@ fun ChatInput(
             .graphicsLayer {
                 translationY = -max(
                     0,
-                    imeInsets.getBottom(this) - WindowInsets.navigationBars.getBottom(this),
+                    imeInsets.getBottom(this) - navInsets.getBottom(this),
                 ).toFloat()
             }
             .drawWithCache {
