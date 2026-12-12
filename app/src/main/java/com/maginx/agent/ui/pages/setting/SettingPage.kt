@@ -255,6 +255,10 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
 
             // 主设置卡: 扁平行(图标 + 标题 + 箭头), 对齐目标 app
             item("main") {
+                val context = LocalContext.current
+                val shareText = stringResource(R.string.setting_page_share_text)
+                val share = stringResource(R.string.setting_page_share)
+                val noShareApp = stringResource(R.string.setting_page_no_share_app)
                 CardGroup {
                     item(
                         onClick = { navController.navigate(Screen.SettingPreferences) },
@@ -324,10 +328,6 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                     )
                     item(
                         onClick = {
-                            val context = LocalContext.current
-                            val shareText = stringResource(R.string.setting_page_share_text)
-                            val share = stringResource(R.string.setting_page_share)
-                            val noShareApp = stringResource(R.string.setting_page_no_share_app)
                             val intent = Intent(Intent.ACTION_SEND)
                             intent.type = "text/plain"
                             intent.putExtra(Intent.EXTRA_TEXT, shareText)
@@ -367,7 +367,7 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                                 }
                                 IconButton(
                                     onClick = {
-                                        LocalContext.current.openUrl("https://discord.gg/9weBqxe5c4")
+                                        context.openUrl("https://discord.gg/9weBqxe5c4")
                                     }
                                 ) {
                                     Icon(
