@@ -154,13 +154,8 @@ fun ChatInput(
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
 
-    val themeShape = MaterialTheme.shapes.largeIncreased
-    val containerShape = RoundedCornerShape(
-        topStart = themeShape.topStart,
-        topEnd = themeShape.topEnd,
-        bottomEnd = themeShape.bottomEnd,
-        bottomStart = themeShape.bottomStart,
-    )
+    // 全圆角胶囊输入框(对齐目标 app 的输入条形状)
+    val containerShape = RoundedCornerShape(50)
     val modelListState = rememberModelListState(
         modelId = chatModel?.id,
         providers = settings.providers,

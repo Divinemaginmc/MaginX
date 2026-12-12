@@ -91,13 +91,14 @@ private val scrimDark = Color(0xFF000000)
 private val inverseSurfaceDark = Color(0xFFE5E5E7)
 private val inverseOnSurfaceDark = Color(0xFF303032)
 private val inversePrimaryDark = Color(0xFF6EA8FE)
+// 灰阶对齐目标 app: 卡片 #212121 / 输入胶囊 #262626 一线
 private val surfaceDimDark = Color(0xFF000000)
-private val surfaceBrightDark = Color(0xFF2E2E30)
+private val surfaceBrightDark = Color(0xFF212123)
 private val surfaceContainerLowestDark = Color(0xFF000000)
-private val surfaceContainerLowDark = Color(0xFF1A1A1C)
-private val surfaceContainerDark = Color(0xFF1E1E20)
+private val surfaceContainerLowDark = Color(0xFF1B1B1D)
+private val surfaceContainerDark = Color(0xFF1F1F21)
 private val surfaceContainerHighDark = Color(0xFF262628)
-private val surfaceContainerHighestDark = Color(0xFF2E2E30)
+private val surfaceContainerHighestDark = Color(0xFF2B2B2D)
 
 private val lightScheme = lightColorScheme(
     primary = primaryLight,
