@@ -61,8 +61,16 @@ jobs:
       - name: Build debug APK
         run: |
           chmod +x gradlew
-          ./gradlew assembleGithubDebug
+          ./gradlew assembleGithubDebug --stacktrace 2>&1 | tee build-output.log
+          exit "${PIPESTATUS[0]}"
+      - name: Upload build log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-build-log
+          path: build-output.log
       - uses: actions/upload-artifact@v4
+        if: success()
         with:
           name: maginx-debug-apk
           path: app/build/outputs/apk/github/debug/*.apk
