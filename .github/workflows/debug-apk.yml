@@ -36,6 +36,7 @@ jobs:
         run: |
           PKG=$(grep -oE 'applicationId\s*=?\s*"[^"]+"' app/build.gradle* | head -n 1 | sed -E 's/.*"([^"]+)".*/\1/')
           [ -n "$PKG" ] || PKG="com.maginx.agent"
+          # debug build type adds applicationIdSuffix ".debug", so provide both clients
           cat > app/google-services.json << JSON
           {
             "project_info": {
@@ -49,6 +50,19 @@ jobs:
                   "mobilesdk_app_id": "1:100000000000:android:0000000000000000000000",
                   "android_client_info": {
                     "package_name": "${PKG}"
+                  }
+                },
+                "api_key": [
+                  {
+                    "current_key": "AIzaSyDummyDebugKey000000000000000000"
+                  }
+                ]
+              },
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:100000000000:android:1111111111111111111111",
+                  "android_client_info": {
+                    "package_name": "${PKG}.debug"
                   }
                 },
                 "api_key": [
