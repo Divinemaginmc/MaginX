@@ -9,7 +9,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.AlertDialog
@@ -46,6 +51,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -73,7 +79,9 @@ import me.rerere.hugeicons.stroke.Menu03
 import me.rerere.hugeicons.stroke.MessageAdd01
 import me.rerere.hugeicons.stroke.MoreVertical
 import me.rerere.hugeicons.stroke.Share04
+import me.rerere.hugeicons.stroke.Sparkles
 import com.maginx.agent.R
+import com.maginx.agent.Screen
 import com.maginx.agent.data.datastore.ChatScrollMode
 import com.maginx.agent.data.datastore.Settings
 import com.maginx.agent.data.datastore.findProvider
@@ -627,81 +635,104 @@ private fun TopBar(
         onUpdateTitle(it)
     }
 
+    val navController = LocalNavController.current
     TopAppBar(
         colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
         navigationIcon = {
             if (!bigScreen) {
-                ChatTopBarCapsule(
-                    hazeState = hazeState,
-                    displaySetting = settings.displaySetting,
-                    showBackground = showCapsuleBackground,
-                    modifier = Modifier.padding(start = 8.dp, end = 4.dp),
+                // 左上圆形按钮(对齐目标 app)
+                Surface(
+                    onClick = {
+                        scope.launch { drawerState.open() }
+                    },
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    modifier = Modifier.padding(start = 8.dp),
                 ) {
-                    IconButton(
-                        onClick = {
-                            scope.launch { drawerState.open() }
-                        }
-                    ) {
-                        Icon(HugeIcons.Menu03, "Messages")
-                    }
+                    Icon(
+                        imageVector = HugeIcons.Menu03,
+                        contentDescription = "Messages",
+                        modifier = Modifier
+                            .padding(10.dp)
+                            .size(20.dp),
+                    )
                 }
             }
         },
         title = {
-            val editTitleWarning = stringResource(R.string.chat_page_edit_title_warning)
-            Surface(
-                onClick = {
-                    if (conversation.messageNodes.isNotEmpty()) {
-                        titleState.open(conversation.title)
-                    } else {
-                        toaster.show(editTitleWarning, type = ToastType.Warning)
-                    }
-                },
-                color = Color.Transparent,
-            ) {
-                Column {
-                    val provider = chatModel?.findProvider(providers = settings.providers, checkOverwrite = false)
-                    Text(
-                        text = conversation.title.ifBlank { stringResource(R.string.chat_page_new_chat) },
-                        maxLines = 1,
-                        style = MaterialTheme.typography.bodyMedium,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    if (chatModel != null && provider != null) {
-                        Text(
-                            text = "${assistant.name.ifBlank { stringResource(R.string.assistant_page_default_assistant) }} / ${chatModel.displayName} (${provider.name})",
-                            overflow = TextOverflow.Ellipsis,
-                            maxLines = 1,
-                            color = LocalContentColor.current.copy(0.65f),
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = 8.sp,
-                            )
+            if (conversation.messageNodes.isEmpty()) {
+                // 空会话: "支持" 胶囊(同目标 app 顶部 pill 的位置)
+                Surface(
+                    onClick = {
+                        navController.navigate(Screen.SettingDonate)
+                    },
+                    shape = RoundedCornerShape(50),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Icon(
+                            imageVector = HugeIcons.Sparkles,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp),
                         )
+                        Text(
+                            text = stringResource(R.string.setting_page_donate),
+                            color = MaterialTheme.colorScheme.primary,
+                            style = MaterialTheme.typography.labelLarge,
+                        )
+                    }
+                }
+            } else {
+                val editTitleWarning = stringResource(R.string.chat_page_edit_title_warning)
+                Surface(
+                    onClick = {
+                        if (conversation.messageNodes.isNotEmpty()) {
+                            titleState.open(conversation.title)
+                        } else {
+                            toaster.show(editTitleWarning, type = ToastType.Warning)
+                        }
+                    },
+                    color = Color.Transparent,
+                ) {
+                    Column {
+                        val provider = chatModel?.findProvider(providers = settings.providers, checkOverwrite = false)
+                        Text(
+                            text = conversation.title.ifBlank { stringResource(R.string.chat_page_new_chat) },
+                            maxLines = 1,
+                            style = MaterialTheme.typography.bodyMedium,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        if (chatModel != null && provider != null) {
+                            Text(
+                                text = "${assistant.name.ifBlank { stringResource(R.string.assistant_page_default_assistant) }} / ${chatModel.displayName} (${provider.name})",
+                                overflow = TextOverflow.Ellipsis,
+                                maxLines = 1,
+                                color = LocalContentColor.current.copy(0.65f),
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontSize = 8.sp,
+                                )
+                            )
+                        }
                     }
                 }
             }
         },
         actions = {
-            ChatTopBarCapsule(
-                hazeState = hazeState,
-                displaySetting = settings.displaySetting,
-                showBackground = showCapsuleBackground,
-                modifier = Modifier.padding(start = 4.dp, end = 8.dp),
-            ) {
-                IconButton(
-                    onClick = {
-                        onNewChat()
-                    }
-                ) {
-                    Icon(HugeIcons.MessageAdd01, "New Message")
-                }
-                ChatPageMenu(
-                    enabled = conversation.messageNodes.isNotEmpty(),
-                    onShowOverview = onShowOverview,
-                    onExport = onExport,
-                    onDelete = onDelete,
-                )
-            }
+            // 右上圆形按钮: 会话动作收进菜单(对齐目标 app 的单个圆形按钮)
+            TopActionsMenu(
+                enabled = conversation.messageNodes.isNotEmpty(),
+                onNewChat = onNewChat,
+                onShowOverview = onShowOverview,
+                onExport = onExport,
+                onDelete = onDelete,
+            )
         },
     )
     titleState.EditStateContent { title, onUpdate ->
@@ -742,78 +773,80 @@ private fun TopBar(
     }
 }
 
-// 顶栏右侧的会话菜单；空对话没有内容可概览、导出或删除，菜单项全部置灰
+
+// 顶栏右侧: 圆形按钮 + 菜单(新建 / 概览 / 导出 / 删除)
 @Composable
-private fun ChatPageMenu(
+private fun TopActionsMenu(
     enabled: Boolean,
+    onNewChat: () -> Unit,
     onShowOverview: () -> Unit,
     onExport: () -> Unit,
     onDelete: () -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
 
-    @Composable
-    fun MenuItem(
-        text: String,
-        icon: ImageVector,
-        index: Int,
-        count: Int,
-        destructive: Boolean = false,
-        onClick: () -> Unit,
-    ) {
-        DropdownMenuItem(
-            text = { Text(text) },
-            onClick = {
-                expanded = false
-                onClick()
-            },
-            shape = MenuDefaults.itemShape(index = index, count = count).shape,
-            leadingIcon = { Icon(icon, contentDescription = null) },
-            enabled = enabled,
-            colors = if (destructive) {
-                val errorColor = MaterialTheme.colorScheme.error
-                MenuDefaults.itemColors(textColor = errorColor, leadingIconColor = errorColor)
-            } else {
-                MenuDefaults.itemColors()
-            },
-        )
-    }
-
     Box {
-        IconButton(onClick = { expanded = true }) {
-            Icon(HugeIcons.MoreVertical, stringResource(R.string.more_options))
+        Surface(
+            onClick = { expanded = true },
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            modifier = Modifier.padding(end = 8.dp),
+        ) {
+            Icon(
+                imageVector = HugeIcons.MessageAdd01,
+                contentDescription = stringResource(R.string.more_options),
+                modifier = Modifier
+                    .padding(10.dp)
+                    .size(20.dp),
+            )
         }
         DropdownMenuPopup(
             expanded = expanded,
             onDismissRequest = { expanded = false },
+            modifier = Modifier.align(Alignment.TopEnd),
         ) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.chat_page_new_chat)) },
+                leadingIcon = { Icon(HugeIcons.MessageAdd01, null) },
+                onClick = {
+                    expanded = false
+                    onNewChat()
+                },
+            )
             DropdownMenuGroup(shapes = MenuDefaults.groupShape(index = 0, count = 2)) {
-                MenuItem(
-                    text = stringResource(R.string.chat_page_conversation_map),
-                    icon = HugeIcons.LeftToRightListBullet,
-                    index = 0,
-                    count = 2,
-                    onClick = onShowOverview,
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.chat_page_conversation_map)) },
+                    leadingIcon = { Icon(HugeIcons.LeftToRightListBullet, null) },
+                    enabled = enabled,
+                    onClick = {
+                        expanded = false
+                        onShowOverview()
+                    },
                 )
-                MenuItem(
-                    text = stringResource(R.string.export_title),
-                    icon = HugeIcons.Share04,
-                    index = 1,
-                    count = 2,
-                    onClick = onExport,
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.export_title)) },
+                    leadingIcon = { Icon(HugeIcons.Share04, null) },
+                    enabled = enabled,
+                    onClick = {
+                        expanded = false
+                        onExport()
+                    },
                 )
             }
             Spacer(Modifier.height(MenuDefaults.GroupSpacing))
-            DropdownMenuGroup(shapes = MenuDefaults.groupShape(index = 1, count = 2)) {
-                MenuItem(
-                    text = stringResource(R.string.delete),
-                    icon = HugeIcons.Delete01,
-                    index = 0,
-                    count = 1,
-                    destructive = true,
-                    onClick = onDelete,
-                )
-            }
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.delete)) },
+                leadingIcon = { Icon(HugeIcons.Delete01, null) },
+                enabled = enabled,
+                colors = MenuDefaults.itemColors(
+                    textColor = MaterialTheme.colorScheme.error,
+                    leadingIconColor = MaterialTheme.colorScheme.error,
+                ),
+                onClick = {
+                    expanded = false
+                    onDelete()
+                },
+            )
         }
     }
 }

@@ -92,11 +92,10 @@ jobs:
         if: failure()
         run: |
           # Only ~13 annotations survive per check run (the LAST ones),
-          # so emit the most important lines LAST: the "What went wrong" summary.
+          # so emit the most important lines LAST: the e:/error: lines with file:line:col.
           {
-            grep -E "Execution failed for task|A failure occurred" build-output.log
-            grep -E "Caused by:" build-output.log
             awk '/^\* What went wrong:/{f=1;next} /^\* (Try|Exception)/{f=0} f' build-output.log
+            grep -E "^e: |error: " build-output.log | head -n 8
           } | sed 's/::/:::/g' | while IFS= read -r line; do
             echo "::error file=ci.log::CILOG $line"
           done

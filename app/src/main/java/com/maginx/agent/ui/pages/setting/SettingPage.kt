@@ -14,13 +14,17 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeFlexibleTopAppBar
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -34,40 +38,39 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.rerere.hugeicons.HugeIcons
+import me.rerere.hugeicons.stroke.ArrowRight01
 import me.rerere.hugeicons.stroke.AiMagic
 import me.rerere.hugeicons.stroke.Alert01
-import me.rerere.hugeicons.stroke.Book01
-import me.rerere.hugeicons.stroke.Book03
 import me.rerere.hugeicons.stroke.Bookshelf01
 import me.rerere.hugeicons.stroke.Brain02
 import me.rerere.hugeicons.stroke.Clapping01
 import me.rerere.hugeicons.stroke.Database02
 import me.rerere.hugeicons.stroke.GlobalSearch
 import me.rerere.hugeicons.stroke.Image02
-import me.rerere.hugeicons.stroke.ImageUpload
-import me.rerere.hugeicons.stroke.InLove
 import me.rerere.hugeicons.stroke.LookTop
 import me.rerere.hugeicons.stroke.McpServer
+import me.rerere.hugeicons.stroke.Refresh01
+import me.rerere.hugeicons.stroke.Search01
 import me.rerere.hugeicons.stroke.Megaphone01
-import me.rerere.hugeicons.stroke.Moon02
-import me.rerere.hugeicons.stroke.Package
+import me.rerere.hugeicons.stroke.Notification01
 import me.rerere.hugeicons.stroke.ServerStack01
-import me.rerere.hugeicons.stroke.Rocket01
 import me.rerere.hugeicons.stroke.Settings03
+import me.rerere.hugeicons.stroke.Sparkles
 import me.rerere.hugeicons.stroke.Share04
-import me.rerere.hugeicons.stroke.SmartPhone01
-import me.rerere.hugeicons.stroke.Sun01
 import me.rerere.hugeicons.stroke.Tiktok
 import me.rerere.hugeicons.stroke.WavingHand01
 import com.maginx.agent.R
@@ -75,17 +78,14 @@ import com.maginx.agent.Screen
 import com.maginx.agent.data.datastore.isNotConfigured
 import com.maginx.agent.data.files.FilesManager
 import com.maginx.agent.ui.components.nav.BackButton
+import com.maginx.agent.ui.components.ui.UIAvatar
 import com.maginx.agent.ui.components.ui.CardGroup
 import com.maginx.agent.ui.components.ui.CardGroupIcon
-import com.maginx.agent.ui.components.ui.ConnectedChoiceButtons
-import com.maginx.agent.ui.components.ui.ConnectedChoiceLabel
 import com.maginx.agent.ui.components.ui.permission.LocalNetworkPermissionCard
 import com.maginx.agent.ui.components.ui.permission.NotificationPermissionCard
 import com.maginx.agent.ui.components.ui.permission.rememberLocalNetworkPermissionState
 import com.maginx.agent.ui.components.ui.permission.rememberNotificationPermissionState
 import com.maginx.agent.ui.context.LocalNavController
-import com.maginx.agent.ui.hooks.rememberColorMode
-import com.maginx.agent.ui.theme.ColorMode
 import com.maginx.agent.ui.theme.CustomColors
 import com.maginx.agent.utils.joinQQGroup
 import com.maginx.agent.utils.openUrl
@@ -146,7 +146,8 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
             )
         },
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = CustomColors.topBarColors.containerColor
+        containerColor = CustomColors.topBarColors.containerColor,
+        bottomBar = { SettingsSearchBar() },
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -173,179 +174,190 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                 }
             }
 
-            item("generalSettings") {
-                var colorMode by rememberColorMode()
-                val containerColor = MaterialTheme.colorScheme.primaryContainer
-                val contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                CardGroup(
-                    title = { Text(stringResource(R.string.setting_page_general_settings)) },
-                ) {
-                    formItem {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                        ) {
-                            CardGroupIcon(colorMode.icon(), containerColor = containerColor, contentColor = contentColor)
-                            Text(stringResource(R.string.setting_page_color_mode))
-                        }
-                        ConnectedChoiceButtons(
-                            options = ColorMode.entries,
-                            selected = colorMode,
-                            onSelect = {
-                                colorMode = it
-                                navController.navigate(Screen.Setting) {
-                                    popUpTo(Screen.Setting) {
-                                        inclusive = true
-                                    }
-                                }
-                            },
-                        ) { mode, selected ->
-                            ConnectedChoiceLabel(
-                                text = when (mode) {
-                                    ColorMode.SYSTEM -> stringResource(R.string.setting_page_color_mode_system)
-                                    ColorMode.LIGHT -> stringResource(R.string.setting_page_color_mode_light)
-                                    ColorMode.DARK -> stringResource(R.string.setting_page_color_mode_dark)
-                                },
-                                selected = selected,
-                                icon = mode.icon(),
-                            )
-                        }
-                    }
+            // 顶部账户卡(对齐目标 app: 头像+Account / 切换 / 蓝色支持行)
+            item("account") {
+                CardGroup {
                     item(
-                        onClick = { navController.navigate(Screen.SettingPreferences) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Settings03, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_preferences_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_preferences)) },
+                        onClick = { navController.navigate(Screen.SettingAbout) },
+                        leadingContent = {
+                            UIAvatar(
+                                name = settings.displaySetting.userNickname.ifBlank { stringResource(R.string.user_default_name) },
+                                value = settings.displaySetting.userAvatar,
+                                onUpdate = {},
+                                modifier = Modifier.size(36.dp),
+                            )
+                        },
+                        headlineContent = { Text(stringResource(R.string.setting_account)) },
+                        trailingContent = {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            ) {
+                                Text(
+                                    text = settings.displaySetting.userNickname.ifBlank { stringResource(R.string.user_default_name) },
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                SettingChevron()
+                            }
+                        },
                     )
                     item(
                         onClick = { navController.navigate(Screen.Assistant) },
-                        leadingContent = { CardGroupIcon(HugeIcons.LookTop, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_assistant_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_assistant)) },
+                        leadingContent = { SettingLeadingIcon(HugeIcons.Refresh01) },
+                        headlineContent = { Text(stringResource(R.string.setting_account_switch)) },
+                        trailingContent = { SettingChevron() },
                     )
                     item(
-                        onClick = { navController.navigate(Screen.Extensions) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Package, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_extensions_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_extensions)) },
-                    )
-                }
-            }
-
-            item("modelServices") {
-                val containerColor = MaterialTheme.colorScheme.tertiaryContainer
-                val contentColor = MaterialTheme.colorScheme.onTertiaryContainer
-                CardGroup(
-                    title = { Text(stringResource(R.string.setting_page_model_and_services)) },
-                ) {
-                    item(
-                        onClick = { navController.navigate(Screen.SettingModels) },
-                        leadingContent = { CardGroupIcon(HugeIcons.AiMagic, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_default_model_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_default_model)) },
-                    )
-                    item(
-                        onClick = { navController.navigate(Screen.SettingProvider) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Brain02, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_providers_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_providers)) },
-                    )
-                    item(
-                        onClick = { navController.navigate(Screen.SettingSearch) },
-                        leadingContent = { CardGroupIcon(HugeIcons.GlobalSearch, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_search_service_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_search_service)) },
-                    )
-                    item(
-                        onClick = { navController.navigate(Screen.SettingSpeech) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Megaphone01, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_tts_service_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_tts_service)) },
-                    )
-                    item(
-                        onClick = { navController.navigate(Screen.SettingMedia) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Image02, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_media_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_media)) },
-                    )
-                    item(
-                        onClick = { navController.navigate(Screen.SettingMcp) },
-                        leadingContent = { CardGroupIcon(HugeIcons.McpServer, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_mcp_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_mcp)) },
-                    )
-                    item(
-                        onClick = { navController.navigate(Screen.SettingWeb) },
-                        leadingContent = { CardGroupIcon(HugeIcons.ServerStack01, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_web_server_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_web_server)) },
-                    )
-                }
-            }
-
-            item("dataSettings") {
-                val storageState by produceState(-1 to 0L) {
-                    value = filesManager.countChatFiles()
-                }
-                val containerColor = MaterialTheme.colorScheme.secondaryContainer
-                val contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                CardGroup(
-                    title = { Text(stringResource(R.string.setting_page_data_settings)) },
-                ) {
-                    item(
-                        onClick = { navController.navigate(Screen.Backup) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Database02, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_data_backup_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_data_backup)) },
-                    )
-                    item(
-                        onClick = { navController.navigate(Screen.SettingFiles) },
-                        leadingContent = { CardGroupIcon(HugeIcons.ImageUpload, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = {
-                            if (storageState.first == -1) {
-                                Text(stringResource(R.string.calculating))
-                            } else {
-                                Text(
-                                    stringResource(
-                                        R.string.setting_page_chat_storage_desc,
-                                        storageState.first,
-                                        storageState.second / 1024 / 1024.0
-                                    )
-                                )
-                            }
+                        onClick = { navController.navigate(Screen.SettingDonate) },
+                        leadingContent = {
+                            Icon(
+                                imageVector = HugeIcons.Sparkles,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(20.dp),
+                            )
                         },
-                        headlineContent = { Text(stringResource(R.string.setting_page_chat_storage)) },
+                        headlineContent = {
+                            Text(
+                                stringResource(R.string.setting_page_donate),
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        },
+                        trailingContent = {
+                            Icon(
+                                imageVector = HugeIcons.ArrowRight01,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        },
                     )
                 }
             }
 
-            item("aboutSettings") {
+            // 自定义卡(对齐目标 app 的 Customize 行)
+            item("customize") {
+                CardGroup {
+                    item(
+                        onClick = {
+                            navController.navigate(Screen.AssistantDetail(id = settings.assistantId.toString()))
+                        },
+                        leadingContent = { SettingLeadingIcon(HugeIcons.LookTop) },
+                        headlineContent = { Text(stringResource(R.string.setting_customize)) },
+                        supportingContent = { Text(stringResource(R.string.setting_page_assistant_desc)) },
+                        trailingContent = { SettingChevron() },
+                    )
+                }
+            }
+
+            // 主设置卡: 扁平行(图标 + 标题 + 箭头), 对齐目标 app
+            item("main") {
                 val context = LocalContext.current
                 val shareText = stringResource(R.string.setting_page_share_text)
                 val share = stringResource(R.string.setting_page_share)
                 val noShareApp = stringResource(R.string.setting_page_no_share_app)
-                val containerColor = MaterialTheme.colorScheme.primaryContainer
-                val contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                CardGroup(
-                    title = { Text(stringResource(R.string.setting_page_about)) },
-                ) {
+                CardGroup {
+                    item(
+                        onClick = { navController.navigate(Screen.SettingPreferences) },
+                        leadingContent = { SettingLeadingIcon(HugeIcons.Settings03) },
+                        headlineContent = { Text(stringResource(R.string.setting_page_preferences)) },
+                        trailingContent = { SettingChevron() },
+                    )
+                    item(
+                        onClick = { navController.navigate(Screen.SettingPreferencesNotification) },
+                        leadingContent = { SettingLeadingIcon(HugeIcons.Notification01) },
+                        headlineContent = { Text(stringResource(R.string.setting_page_preferences_notification)) },
+                        trailingContent = { SettingChevron() },
+                    )
+                    item(
+                        onClick = { navController.navigate(Screen.SettingSpeech) },
+                        leadingContent = { SettingLeadingIcon(HugeIcons.Megaphone01) },
+                        headlineContent = { Text(stringResource(R.string.setting_page_tts_service)) },
+                        trailingContent = { SettingChevron() },
+                    )
+                    item(
+                        onClick = { navController.navigate(Screen.SettingModels) },
+                        leadingContent = { SettingLeadingIcon(HugeIcons.AiMagic) },
+                        headlineContent = { Text(stringResource(R.string.setting_page_default_model)) },
+                        trailingContent = { SettingChevron() },
+                    )
+                    item(
+                        onClick = { navController.navigate(Screen.SettingProvider) },
+                        leadingContent = { SettingLeadingIcon(HugeIcons.Brain02) },
+                        headlineContent = { Text(stringResource(R.string.setting_page_providers)) },
+                        trailingContent = { SettingChevron() },
+                    )
+                    item(
+                        onClick = { navController.navigate(Screen.SettingMedia) },
+                        leadingContent = { SettingLeadingIcon(HugeIcons.Image02) },
+                        headlineContent = { Text(stringResource(R.string.setting_page_media)) },
+                        trailingContent = { SettingChevron() },
+                    )
+                    item(
+                        onClick = { navController.navigate(Screen.SettingSearch) },
+                        leadingContent = { SettingLeadingIcon(HugeIcons.GlobalSearch) },
+                        headlineContent = { Text(stringResource(R.string.setting_page_search_service)) },
+                        trailingContent = { SettingChevron() },
+                    )
+                    item(
+                        onClick = { navController.navigate(Screen.SettingMcp) },
+                        leadingContent = { SettingLeadingIcon(HugeIcons.McpServer) },
+                        headlineContent = { Text(stringResource(R.string.setting_page_mcp)) },
+                        trailingContent = { SettingChevron() },
+                    )
+                    item(
+                        onClick = { navController.navigate(Screen.SettingWeb) },
+                        leadingContent = { SettingLeadingIcon(HugeIcons.ServerStack01) },
+                        headlineContent = { Text(stringResource(R.string.setting_page_web_server)) },
+                        trailingContent = { SettingChevron() },
+                    )
+                    item(
+                        onClick = { navController.navigate(Screen.Backup) },
+                        leadingContent = { SettingLeadingIcon(HugeIcons.Database02) },
+                        headlineContent = { Text(stringResource(R.string.setting_page_data_backup)) },
+                        trailingContent = { SettingChevron() },
+                    )
+                    item(
+                        onClick = { navController.navigate(Screen.Log) },
+                        leadingContent = { SettingLeadingIcon(HugeIcons.Bookshelf01) },
+                        headlineContent = { Text(stringResource(R.string.setting_page_request_logs)) },
+                        trailingContent = { SettingChevron() },
+                    )
+                    item(
+                        onClick = {
+                            val intent = Intent(Intent.ACTION_SEND)
+                            intent.type = "text/plain"
+                            intent.putExtra(Intent.EXTRA_TEXT, shareText)
+                            try {
+                                context.startActivity(Intent.createChooser(intent, share))
+                            } catch (e: ActivityNotFoundException) {
+                                Toast.makeText(context, noShareApp, Toast.LENGTH_SHORT).show()
+                            }
+                        },
+                        leadingContent = { SettingLeadingIcon(HugeIcons.Share04) },
+                        headlineContent = { Text(stringResource(R.string.setting_page_share)) },
+                        trailingContent = { SettingChevron() },
+                    )
                     item(
                         onClick = { navController.navigate(Screen.SettingAbout) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Clapping01, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_about_desc)) },
+                        leadingContent = { SettingLeadingIcon(HugeIcons.Clapping01) },
+                        headlineContent = { Text(stringResource(R.string.setting_page_about)) },
                         trailingContent = {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 var showQQGroupSheet by remember { mutableStateOf(false) }
                                 IconButton(
-                                    onClick = { showQQGroupSheet = true }
+                                    onClick = { showQQGroupSheet = true },
                                 ) {
                                     Icon(
                                         imageVector = TencentQQIcon,
                                         contentDescription = "QQ",
-                                        tint = MaterialTheme.colorScheme.secondary
+                                        tint = MaterialTheme.colorScheme.secondary,
                                     )
                                 }
                                 if (showQQGroupSheet) {
@@ -361,58 +373,12 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                                     Icon(
                                         imageVector = DiscordIcon,
                                         contentDescription = "Discord",
-                                        tint = MaterialTheme.colorScheme.secondary
+                                        tint = MaterialTheme.colorScheme.secondary,
                                     )
                                 }
+                                SettingChevron()
                             }
                         },
-                        headlineContent = { Text(stringResource(R.string.setting_page_about)) },
-                    )
-                    item(
-                        onClick = { navController.navigate(Screen.QuickStart) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Rocket01, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_quick_start_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_quick_start)) },
-                    )
-                    item(
-                        onClick = {
-                            val docUrl = if (java.util.Locale.getDefault().language == "zh") {
-                                "https://docs.github.com/Divinemaginmc/MaginX/zh/introduction"
-                            } else {
-                                "https://docs.github.com/Divinemaginmc/MaginX/introduction"
-                            }
-                            context.openUrl(docUrl)
-                        },
-                        leadingContent = { CardGroupIcon(HugeIcons.Book01, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_documentation_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_documentation)) },
-                    )
-                    item(
-                        onClick = { navController.navigate(Screen.Log) },
-                        leadingContent = { CardGroupIcon(HugeIcons.Bookshelf01, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_request_logs_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_request_logs)) },
-                    )
-                    item(
-                        onClick = { navController.navigate(Screen.SettingDonate) },
-                        leadingContent = { CardGroupIcon(HugeIcons.InLove, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_donate_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_donate)) },
-                    )
-                    item(
-                        onClick = {
-                            val intent = Intent(Intent.ACTION_SEND)
-                            intent.type = "text/plain"
-                            intent.putExtra(Intent.EXTRA_TEXT, shareText)
-                            try {
-                                context.startActivity(Intent.createChooser(intent, share))
-                            } catch (e: ActivityNotFoundException) {
-                                Toast.makeText(context, noShareApp, Toast.LENGTH_SHORT).show()
-                            }
-                        },
-                        leadingContent = { CardGroupIcon(HugeIcons.Share04, containerColor = containerColor, contentColor = contentColor) },
-                        supportingContent = { Text(stringResource(R.string.setting_page_share_desc)) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_share)) },
                     )
                 }
             }
@@ -420,11 +386,6 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
     }
 }
 
-private fun ColorMode.icon(): ImageVector = when (this) {
-    ColorMode.SYSTEM -> HugeIcons.SmartPhone01
-    ColorMode.LIGHT -> HugeIcons.Sun01
-    ColorMode.DARK -> HugeIcons.Moon02
-}
 
 @Composable
 private fun ProviderConfigWarningCard(onClick: () -> Unit) {
@@ -531,6 +492,129 @@ private fun QQGroupBottomSheet(onDismiss: () -> Unit) {
                     },
                 ) {
                     Text(group.name)
+                }
+            }
+        }
+    }
+}
+
+// 扁平行图标(无圆形底色), 对齐目标 app 的设置行
+@Composable
+private fun SettingLeadingIcon(icon: ImageVector) {
+    Icon(
+        imageVector = icon,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.size(20.dp),
+    )
+}
+
+// 行尾箭头
+@Composable
+private fun SettingChevron(
+    tint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
+) {
+    Icon(
+        imageVector = HugeIcons.ArrowRight01,
+        contentDescription = null,
+        tint = tint,
+        modifier = Modifier.size(18.dp),
+    )
+}
+
+// 底部 "搜索设置" 胶囊 + 搜索面板(真实搜索, 不是装饰)
+@Composable
+private fun SettingsSearchBar() {
+    var expanded by remember { mutableStateOf(false) }
+    Surface(
+        onClick = { expanded = true },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        shape = RoundedCornerShape(50),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Icon(
+                imageVector = HugeIcons.Search01,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp),
+            )
+            Text(
+                text = stringResource(R.string.setting_search_settings),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+    if (expanded) {
+        SettingsSearchSheet(onDismiss = { expanded = false })
+    }
+}
+
+private data class SettingSearchEntry(
+    val label: String,
+    val icon: ImageVector,
+    val onClick: () -> Unit,
+)
+
+@Composable
+private fun SettingsSearchSheet(onDismiss: () -> Unit) {
+    val navController = LocalNavController.current
+    var query by rememberSaveable { mutableStateOf("") }
+    val entries = listOf(
+        SettingSearchEntry(stringResource(R.string.setting_page_preferences), HugeIcons.Settings03) { navController.navigate(Screen.SettingPreferences) },
+        SettingSearchEntry(stringResource(R.string.setting_page_preferences_notification), HugeIcons.Notification01) { navController.navigate(Screen.SettingPreferencesNotification) },
+        SettingSearchEntry(stringResource(R.string.setting_page_tts_service), HugeIcons.Megaphone01) { navController.navigate(Screen.SettingSpeech) },
+        SettingSearchEntry(stringResource(R.string.setting_page_default_model), HugeIcons.AiMagic) { navController.navigate(Screen.SettingModels) },
+        SettingSearchEntry(stringResource(R.string.setting_page_providers), HugeIcons.Brain02) { navController.navigate(Screen.SettingProvider) },
+        SettingSearchEntry(stringResource(R.string.setting_page_media), HugeIcons.Image02) { navController.navigate(Screen.SettingMedia) },
+        SettingSearchEntry(stringResource(R.string.setting_page_search_service), HugeIcons.GlobalSearch) { navController.navigate(Screen.SettingSearch) },
+        SettingSearchEntry(stringResource(R.string.setting_page_mcp), HugeIcons.McpServer) { navController.navigate(Screen.SettingMcp) },
+        SettingSearchEntry(stringResource(R.string.setting_page_web_server), HugeIcons.ServerStack01) { navController.navigate(Screen.SettingWeb) },
+        SettingSearchEntry(stringResource(R.string.setting_page_data_backup), HugeIcons.Database02) { navController.navigate(Screen.Backup) },
+        SettingSearchEntry(stringResource(R.string.setting_page_request_logs), HugeIcons.Bookshelf01) { navController.navigate(Screen.Log) },
+        SettingSearchEntry(stringResource(R.string.setting_page_about), HugeIcons.Clapping01) { navController.navigate(Screen.SettingAbout) },
+    )
+    val filtered = if (query.isBlank()) entries else entries.filter { it.label.contains(query, ignoreCase = true) }
+
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                placeholder = { Text(stringResource(R.string.setting_search_settings)) },
+                leadingIcon = { Icon(HugeIcons.Search01, null) },
+            )
+            LazyColumn(
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                items(filtered) { entry ->
+                    ListItem(
+                        onClick = {
+                            entry.onClick()
+                            onDismiss()
+                        },
+                        leadingContent = { SettingLeadingIcon(entry.icon) },
+                        trailingContent = { SettingChevron() },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    ) {
+                        Text(entry.label)
+                    }
                 }
             }
         }

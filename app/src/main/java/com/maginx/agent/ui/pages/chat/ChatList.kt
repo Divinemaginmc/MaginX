@@ -214,6 +214,25 @@ internal fun Modifier.topFadingEdge(height: Dp): Modifier = this
         }
     }
 
+// 顶部渐隐(叠加版): 用背景色渐变盖在内容上, 不做离屏处理。
+// 助手没有背景图时, 列表底下就是纯色背景, 这和 topFadingEdge 的视觉效果完全一样,
+// 但 DstIn 版本要求把整个列表放进离屏图层、每帧整屏重绘, 滚动/流式输出时代价很高。
+internal fun Modifier.topFadeOverlay(color: Color, height: Dp): Modifier = this
+    .drawWithCache {
+        val fadeHeight = height.toPx()
+        val brush = Brush.verticalGradient(
+            0f to Color.Transparent,
+            0.6f to color.copy(alpha = 0.15f),
+            1f to color,
+            startY = 0f,
+            endY = fadeHeight,
+        )
+        onDrawWithContent {
+            drawContent()
+            drawRect(brush, size = Size(size.width, fadeHeight))
+        }
+    }
+
 @Composable
 private fun ChatListNormal(
     innerPadding: PaddingValues,
@@ -246,6 +265,49 @@ private fun ChatListNormal(
     val loadingState by rememberUpdatedState(loading)
     var isRecentScroll by remember { mutableStateOf(false) }
     val conversationUpdated by rememberUpdatedState(conversation)
+    // 外层回调在页面每次重组时都是新实例, 直接传给消息会导致所有可见消息被迫重组
+    // (lambda 按引用比较, 新实例 = 参数变化)。这里用 remember 生成"每条消息一份"的稳定回调,
+    // 回调内部通过 holder 读取最新值, 行为不变, 但引用不再随重组变化。
+    val currentOnRegenerate by rememberUpdatedState(onRegenerate)
+    val currentOnEdit by rememberUpdatedState(onEdit)
+    val currentOnForkMessage by rememberUpdatedState(onForkMessage)
+    val currentOnDelete by rememberUpdatedState(onDelete)
+    val currentOnUpdateMessage by rememberUpdatedState(onUpdateMessage)
+    val currentOnToggleFavorite by rememberUpdatedState(onToggleFavorite)
+    val currentOnTranslate by rememberUpdatedState(onTranslate)
+    val currentOnClearTranslation by rememberUpdatedState(onClearTranslation)
+    val currentOnToolApproval by rememberUpdatedState(onToolApproval)
+    val currentOnToolAnswer by rememberUpdatedState(onToolAnswer)
+    val stableOnTranslate = remember {
+        { message: UIMessage, locale: java.util.Locale ->
+            currentOnTranslate?.invoke(message, locale)
+            Unit
+        }
+    }
+    val stableOnClearTranslation = remember {
+        { message: UIMessage ->
+            currentOnClearTranslation(message)
+            Unit
+        }
+    }
+    val stableOnToolApproval = remember {
+        { id: String, approved: Boolean, reason: String ->
+            currentOnToolApproval?.invoke(id, approved, reason)
+            Unit
+        }
+    }
+    val stableOnToolAnswer = remember {
+        { id: String, answer: String ->
+            currentOnToolAnswer?.invoke(id, answer)
+            Unit
+        }
+    }
+    val stableOnUpdate = remember {
+        { node: MessageNode ->
+            currentOnUpdateMessage(node)
+            Unit
+        }
+    }
     val density = LocalDensity.current
     val activity = LocalActivity.current as? com.maginx.agent.RouteActivity
     // 监听器只注册一次，设置和内边距要实时读：首次组合时设置可能还是 Settings.dummy()
@@ -350,15 +412,86 @@ private fun ChatListNormal(
                 ),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
+                // 无背景图时底下是纯色, 叠加渐变即可(几乎零成本); 有背景图/动态渐变时才需要 DstIn 离屏渐隐
                 modifier = Modifier
                     .fillMaxSize()
-                    .topFadingEdge(innerPadding.calculateTopPadding() + 24.dp)
+                    .then(
+                        if (assistant?.useGradientBackground == true || assistant?.background != null) {
+                            Modifier.topFadingEdge(innerPadding.calculateTopPadding() + 24.dp)
+                        } else {
+                            Modifier.topFadeOverlay(
+                                MaterialTheme.colorScheme.background,
+                                innerPadding.calculateTopPadding() + 24.dp,
+                            )
+                        }
+                    )
                     .hazeSource(state = hazeState),
             ) {
             itemsIndexed(
                 items = conversation.messageNodes,
                 key = { index, item -> item.id },
             ) { index, node ->
+                // 流式消息的 node 每个 token 都会变, 回调里要读最新值
+                val currentNode by rememberUpdatedState(node)
+                val currentConversation by rememberUpdatedState(conversation)
+                // 每条消息的回调只创建一次(lambda 按引用比较, 每次重组生成新 lambda 会强制
+                // 所有可见消息重新组合); 回调内部经 holder 读取最新值, 行为与直接传参一致
+                val onRegenerateStable = remember(node.id) {
+                    {
+                        currentOnRegenerate(currentNode.currentMessage)
+                        Unit
+                    }
+                }
+                val onEditStable = remember(node.id) {
+                    {
+                        currentOnEdit(currentNode.currentMessage)
+                        Unit
+                    }
+                }
+                val onForkStable = remember(node.id) {
+                    {
+                        currentOnForkMessage(currentNode.currentMessage)
+                        Unit
+                    }
+                }
+                val onDeleteStable = remember(node.id) {
+                    {
+                        currentOnDelete(currentNode.currentMessage)
+                        Unit
+                    }
+                }
+                val onShareStable = remember(node.id) {
+                    {
+                        // 默认选中从第一条到这一条
+                        selectionState.start(
+                            currentConversation.messageNodes.map { it.id }
+                                .subList(0, currentConversation.messageNodes.indexOf(currentNode) + 1)
+                        )
+                        Unit
+                    }
+                }
+                // ListSelectableItem 要求 (Any) -> Unit, 必须带显式期望类型,
+                // 否则 lambda 会被推断成 (无参) -> Boolean (add/remove 的返回值)
+                val onSelectChange: (Any) -> Unit = remember(node.id) {
+                    {
+                        if (!selectedItems.contains(node.id)) {
+                            selectedItems.add(node.id)
+                        } else {
+                            selectedItems.remove(node.id)
+                        }
+                        Unit
+                    }
+                }
+                val onToggleFavoriteStable = remember(node.id, onToggleFavorite != null) {
+                    if (onToggleFavorite != null) {
+                        {
+                            currentOnToggleFavorite?.invoke(currentNode)
+                            Unit
+                        }
+                    } else {
+                        null
+                    }
+                }
                 Column(
                     modifier = if (index == lastMessageIndex) Modifier.chatAnchorMinHeight(lastNodeMinHeight) else Modifier,
                     verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -366,13 +499,7 @@ private fun ChatListNormal(
                     ListSelectableItem(
                         key = node.id,
                         modifier = if (node.id == scrollAnchor.nodeId) Modifier.chatAnchorMessage(scrollAnchor) else Modifier,
-                        onSelectChange = {
-                            if (!selectedItems.contains(node.id)) {
-                                selectedItems.add(node.id)
-                            } else {
-                                selectedItems.remove(node.id)
-                            }
-                        },
+                        onSelectChange = onSelectChange,
                         selectedKeys = selectedItems,
                         enabled = selectionState.selecting,
                     ) {
@@ -382,36 +509,18 @@ private fun ChatListNormal(
                                 ?: node.currentMessage.snapshotModel(),
                             assistant = assistant,
                             loading = loading && !compressing && index == lastMessageIndex,
-                            onRegenerate = {
-                                onRegenerate(node.currentMessage)
-                            },
-                            onEdit = {
-                                onEdit(node.currentMessage)
-                            },
-                            onFork = {
-                                onForkMessage(node.currentMessage)
-                            },
-                            onDelete = {
-                                onDelete(node.currentMessage)
-                            },
-                            onShare = {
-                                // 默认选中从第一条到这一条
-                                selectionState.start(
-                                    conversation.messageNodes.map { it.id }
-                                        .subList(0, conversation.messageNodes.indexOf(node) + 1)
-                                )
-                            },
-                            onUpdate = {
-                                onUpdateMessage(it)
-                            },
+                            onRegenerate = onRegenerateStable,
+                            onEdit = onEditStable,
+                            onFork = onForkStable,
+                            onDelete = onDeleteStable,
+                            onShare = onShareStable,
+                            onUpdate = stableOnUpdate,
                             isFavorite = node.isFavorite,
-                            onToggleFavorite = {
-                                onToggleFavorite?.invoke(node)
-                            },
-                            onTranslate = onTranslate,
-                            onClearTranslation = onClearTranslation,
-                            onToolApproval = onToolApproval,
-                            onToolAnswer = onToolAnswer,
+                            onToggleFavorite = onToggleFavoriteStable,
+                            onTranslate = stableOnTranslate,
+                            onClearTranslation = stableOnClearTranslation,
+                            onToolApproval = stableOnToolApproval,
+                            onToolAnswer = stableOnToolAnswer,
                             lastMessage = index == lastMessageIndex,
                         )
                     }

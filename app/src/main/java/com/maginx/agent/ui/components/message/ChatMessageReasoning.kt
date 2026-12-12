@@ -118,9 +118,10 @@ private fun rememberReasoningState(
 
     LaunchedEffect(loading) {
         if (loading) {
+            // 计时显示只精确到 0.1 秒, 200ms 刷新足够, 比 50ms 少 4 倍的重组开销
             while (isActive) {
                 state.duration = (reasoning.finishedAt ?: Clock.System.now()) - reasoning.createdAt
-                delay(50)
+                delay(200)
             }
         }
     }

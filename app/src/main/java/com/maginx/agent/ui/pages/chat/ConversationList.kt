@@ -306,6 +306,18 @@ private fun ConversationItem(
                         }
                 )
             }
+            // 当前会话: 行尾蓝色圆点
+            AnimatedVisibility(selected) {
+                Box(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primary)
+                        .size(6.dp)
+                        .semantics {
+                            contentDescription = "Current"
+                        }
+                )
+            }
             DropdownMenu(
                 expanded = showDropdownMenu,
                 onDismissRequest = { showDropdownMenu = false },
