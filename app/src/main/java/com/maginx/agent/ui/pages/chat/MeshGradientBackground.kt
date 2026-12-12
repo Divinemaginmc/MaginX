@@ -10,8 +10,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.onSizeChanged
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.geometry.Offset
@@ -99,14 +103,21 @@ fun MeshGradientBackground(
         )
     }
 
+    // 光斑位图在组合里预渲染(只随尺寸/主题重建一次), draw 闭包里只做贴图
+    var boxSize by remember { mutableStateOf(IntSize.Zero) }
+    val blobImages = remember(palette, boxSize) {
+        makeBlobImages(palette.blobs, boxSize)
+    }
+
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(colorStops = palette.baseGradient)),
+            .background(Brush.verticalGradient(colorStops = palette.baseGradient))
+            .onSizeChanged { boxSize = it },
     ) {
         Canvas(Modifier.fillMaxSize()) {
             drawBlobs(
-                blobs = palette.blobs,
+                images = blobImages,
                 p1 = { p1.value },
                 p2 = { p2.value },
                 p3 = { p3.value },
@@ -116,6 +127,16 @@ fun MeshGradientBackground(
 
         content()
     }
+}
+
+/** 预渲染四个光斑位图(降采样); 尺寸未测量时返回空。 */
+private fun makeBlobImages(blobs: List<BlobSpec>, size: IntSize): Array<ImageBitmap> {
+    val longestSide = maxOf(size.width, size.height)
+    if (longestSide <= 0) return emptyArray()
+    return blobs.mapIndexed { i, spec ->
+        val fullSize = (longestSide * radiusFactors[i] * 2).toInt().coerceAtLeast(2)
+        makeBlobImage(spec, fullSize, BLOB_TEXTURE_SCALE)
+    }.toTypedArray()
 }
 
 /** 光斑规格: 颜色 + 中心不透明度。 */
@@ -142,75 +163,53 @@ private const val BLOB_TEXTURE_SCALE = 0.33f
 // 各光斑半径占屏幕较长边的比例(蓝 / 青 / 淡蓝 / 暖)
 private val radiusFactors = floatArrayOf(0.36f, 0.28f, 0.30f, 0.26f)
 
+/**
+ * 把预渲染的光斑位图贴到漂移后的圆心上, 每帧只有 4 次 drawImage。
+ * 相位通过采样 lambda 在 draw 时读取(而不是组合时), 动画帧只触发重绘。
+ */
 private fun DrawScope.drawBlobs(
-    blobs: List<BlobSpec>,
+    images: Array<ImageBitmap>,
     p1: () -> Float,
     p2: () -> Float,
     p3: () -> Float,
     p4: () -> Float,
 ) {
-    drawWithCache {
-        // 纹理降到 1/3 尺寸: 光斑是极柔的渐变, 放大后视觉上无差别, 内存也省 9 成
-        var images: Array<ImageBitmap?> = arrayOf(null, null, null, null)
-        var builtFor: Long = -1L
-        var specs: List<BlobSpec>? = null
-
-        // w/h 每次从 DrawScope 现读, 尺寸变化(横竖屏切换)时重新预渲染
-        fun sizeKey(): Long = (size.width.toInt().toLong() shl 32) or size.height.toInt().toLong()
-
-        onPreDrawChange {
-            if (builtFor != sizeKey() || specs !== blobs) {
-                val r = maxOf(size.width, size.height)
-                val newImages = blobs.mapIndexed { i, spec ->
-                    val fullSize = (r * radiusFactors[i] * 2).toInt().coerceAtLeast(2)
-                    makeBlobImage(spec, fullSize, BLOB_TEXTURE_SCALE)
-                }.toTypedArray()
-                images.forEach { it?.recycle() }
-                images = newImages
-                specs = blobs
-                builtFor = sizeKey()
-            }
-        }
-
-        onDraw {
-            val w = size.width
-            val h = size.height
-            // 光斑半径取屏幕较长边的比例,够大才柔
-            val r = maxOf(w, h)
-            // 在这里(而不是组合时)读相位, 动画帧只重绘这个 Canvas
-            val phases = floatArrayOf(p1(), p2(), p3(), p4())
-            // 圆心轨迹(和原来一致)
-            val centers = arrayOf(
-                Offset(
-                    w * 0.48f + sin(phases[0]) * w * 0.38f,
-                    h * 0.08f + cos(phases[0] * 1.15f) * h * 0.18f,
-                ),
-                Offset(
-                    w * 0.18f + sin(phases[1] + PI.toFloat() * 0.55f) * w * 0.30f,
-                    h * 0.24f + cos(phases[1]) * h * 0.20f,
-                ),
-                Offset(
-                    w * 0.82f + sin(phases[2] + PI.toFloat() * 0.9f) * w * -0.34f,
-                    h * 0.12f + cos(phases[2] * 0.9f) * h * 0.18f,
-                ),
-                Offset(
-                    w * 0.58f + sin(phases[3] + PI.toFloat() * 1.25f) * w * 0.28f,
-                    h * 0.34f + cos(phases[3] * 1.1f) * h * 0.16f,
-                ),
-            )
-            for (i in images.indices) {
-                val image = images[i] ?: continue
-                val radius = r * radiusFactors[i]
-                drawImage(
-                    image = image,
-                    topLeft = Offset(centers[i].x - radius, centers[i].y - radius),
-                    dstSize = IntSize(
-                        (radius * 2).toInt(),
-                        (radius * 2).toInt(),
-                    ),
-                )
-            }
-        }
+    val w = size.width
+    val h = size.height
+    // 光斑半径取屏幕较长边的比例,够大才柔
+    val r = maxOf(w, h)
+    if (images.isEmpty() || r <= 0f) return
+    val phases = floatArrayOf(p1(), p2(), p3(), p4())
+    // 圆心轨迹(和原来一致)
+    val centers = arrayOf(
+        Offset(
+            w * 0.48f + sin(phases[0]) * w * 0.38f,
+            h * 0.08f + cos(phases[0] * 1.15f) * h * 0.18f,
+        ),
+        Offset(
+            w * 0.18f + sin(phases[1] + PI.toFloat() * 0.55f) * w * 0.30f,
+            h * 0.24f + cos(phases[1]) * h * 0.20f,
+        ),
+        Offset(
+            w * 0.82f + sin(phases[2] + PI.toFloat() * 0.9f) * w * -0.34f,
+            h * 0.12f + cos(phases[2] * 0.9f) * h * 0.18f,
+        ),
+        Offset(
+            w * 0.58f + sin(phases[3] + PI.toFloat() * 1.25f) * w * 0.28f,
+            h * 0.34f + cos(phases[3] * 1.1f) * h * 0.16f,
+        ),
+    )
+    for (i in images.indices) {
+        val image = images[i]
+        val radius = r * radiusFactors[i]
+        drawImage(
+            image = image,
+            topLeft = Offset(centers[i].x - radius, centers[i].y - radius),
+            dstSize = IntSize(
+                (radius * 2).toInt(),
+                (radius * 2).toInt(),
+            ),
+        )
     }
 }
 
