@@ -605,15 +605,16 @@ private fun SettingsSearchSheet(onDismiss: () -> Unit) {
             ) {
                 items(filtered) { entry ->
                     ListItem(
-                        headlineContent = { Text(entry.label) },
-                        leadingContent = { SettingLeadingIcon(entry.icon) },
-                        trailingContent = { SettingChevron() },
-                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                         onClick = {
                             entry.onClick()
                             onDismiss()
                         },
-                    )
+                        leadingContent = { SettingLeadingIcon(entry.icon) },
+                        trailingContent = { SettingChevron() },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    ) {
+                        Text(entry.label)
+                    }
                 }
             }
         }
