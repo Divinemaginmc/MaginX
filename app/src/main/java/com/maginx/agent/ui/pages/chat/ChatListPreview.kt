@@ -194,9 +194,16 @@ internal fun ChatListPreview(
                 bottom = 32.dp + innerPadding.calculateBottomPadding(),
             ),
             verticalArrangement = Arrangement.spacedBy(8.dp),
+            // 无背景图时用叠加渐隐(零离屏成本), 有背景图时才用 DstIn 离屏渐隐
             modifier = Modifier
                 .fillMaxSize()
-                .topFadingEdge(listTop)
+                .then(
+                    if (assistant?.useGradientBackground == true || assistant?.background != null) {
+                        Modifier.topFadingEdge(listTop)
+                    } else {
+                        Modifier.topFadeOverlay(MaterialTheme.colorScheme.background, listTop)
+                    }
+                )
                 .hazeSource(state = hazeState),
         ) {
             if (loaded && filtered.isEmpty()) {
