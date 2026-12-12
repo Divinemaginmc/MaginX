@@ -97,6 +97,7 @@ val viewModelModule = module {
     viewModelOf(::WorkspaceVM)
     viewModel<WorkspaceDetailVM> {
         WorkspaceDetailVM(
+            context = get(),
             id = it.get(),
             repository = get(),
             terminalSessionManager = get(),
