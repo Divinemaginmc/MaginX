@@ -101,19 +101,6 @@ jobs:
             echo "::error file=ci.log::CILOG $line"
           done
           exit 1
-      - name: Commit build log to repo
-        if: failure()
-        continue-on-error: true
-        run: |
-          # Only commit once per failure (avoid re-trigger loops)
-          LAST_SUBJECT=$(git log -1 --pretty=%s)
-          case "$LAST_SUBJECT" in CI_LOG*|ci-log*) exit 0;; esac
-          cp build-output.log ci-failure-log.txt
-          git config user.name "maginx-ci-log"
-          git config user.email "ci-log@users.noreply.github.com"
-          git add ci-failure-log.txt
-          git commit -m "CI_LOG capture: gradle failure output"
-          git push origin HEAD:arena/238055f9-maginx
       - uses: actions/upload-artifact@v4
         if: success()
         with:
