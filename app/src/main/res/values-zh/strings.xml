@@ -7,7 +7,7 @@
   <string name="about_page_version">版本</string>
   <string name="about_page_website">官网</string>
   <string name="add">添加</string>
-  <string name="app_name">RikkaHub</string>
+  <string name="app_name">MaginX-Agent</string>
   <string name="asr_button_content_description">语音识别</string>
   <string name="asr_button_stop">停止</string>
   <string name="assistant_detail_basic_desc">配置名称、头像、模型和参数</string>
@@ -281,6 +281,8 @@
   <string name="chat_page_message_count">%d 条消息</string>
   <string name="chat_page_move_to_assistant">移至助手</string>
   <string name="chat_page_new_chat">新聊天</string>
+  <string name="drawer_chat">聊天</string>
+  <string name="drawer_see_all">查看全部…</string>
   <string name="chat_page_new_message">新消息</string>
   <string name="chat_page_nickname_placeholder">请输入昵称</string>
   <string name="chat_page_no_conversations">没有对话记录</string>
@@ -531,7 +533,7 @@
   <string name="regenerate">重新生成</string>
   <string name="regenerate_confirm_message">确定要重新生成此消息吗？此消息下方所有消息会被清理</string>
   <string name="render_with_webview">网页视图渲染</string>
-  <string name="rikkahub_provider_description">官方免费 AI 服务，使用用户赞助资金为新用户提供部分免费模型作为备用，无需 API 密钥。有严格速率限制，如已购买自有服务商，请尽量使用自有服务商。</string>
+  <string name="maginx_provider_description">官方免费 AI 服务，使用用户赞助资金为新用户提供部分免费模型作为备用，无需 API 密钥。有严格速率限制，如已购买自有服务商，请尽量使用自有服务商。</string>
   <string name="safe_mode_assistants">助手</string>
   <string name="safe_mode_copy">复制</string>
   <string name="safe_mode_crash_report">崩溃报告</string>
@@ -633,7 +635,7 @@
   <string name="setting_asr_configure_step_itn">逆文本归一化</string>
   <string name="setting_asr_configure_step_itn_desc">把口语数字转成阿拉伯数字（如「三百」→「300」），方便后续处理</string>
   <string name="setting_asr_configure_step_timestamp">返回时间戳</string>
-  <string name="setting_asr_configure_step_timestamp_desc">在 delta 事件里返回词级时间戳。rikkahub 当前不消费时间戳，默认关闭节省 token</string>
+  <string name="setting_asr_configure_step_timestamp_desc">在 delta 事件里返回词级时间戳。maginx 当前不消费时间戳，默认关闭节省 token</string>
   <string name="setting_asr_configure_step_hotwords">热词</string>
   <string name="setting_asr_configure_step_hotwords_desc">逗号分隔的热词列表，提升专有名词、术语的识别准确率</string>
   <string name="setting_asr_page_add_provider">添加ASR提供商</string>
@@ -782,6 +784,10 @@
   <string name="setting_model_page_translate_model_desc">用于翻译功能的模型</string>
   <string name="setting_model_page_translate_prompt_vars">变量: 原始文本: {source_text}, 目标语言: {target_lang}</string>
   <string name="setting_page_about">关于</string>
+  <string name="setting_account">账户</string>
+  <string name="setting_account_switch">切换账户</string>
+  <string name="setting_customize">自定义 MaginX</string>
+  <string name="setting_search_settings">搜索设置</string>
   <string name="setting_page_about_desc">关于本APP</string>
   <string name="setting_page_assistant">助手</string>
   <string name="setting_page_assistant_desc">设置个性化助手 (智能体)</string>
@@ -842,7 +848,7 @@
   <string name="setting_page_search_title">搜索服务</string>
   <string name="setting_page_share">分享</string>
   <string name="setting_page_share_desc">分享本APP给朋友</string>
-  <string name="setting_page_share_text">RikkaHub - 开源安卓AI助手\n\n官网: https://rikka-ai.com/</string>
+  <string name="setting_page_share_text">MaginX-Agent - 开源安卓AI助手\n\n官网: https://github.com/Divinemaginmc/MaginX/</string>
   <string name="setting_page_sponsor_alert_confirm">捐赠</string>
   <string name="setting_page_sponsor_alert_desc">您已启动应用超过100次！如果您喜欢使用它，请考虑支持开发者。</string>
   <string name="setting_page_sponsor_alert_dismiss">暂不</string>
@@ -870,7 +876,7 @@
   <string name="setting_page_web_server_address_note_desc">局域网地址：使用设备 WiFi IP，同一网络中的其他设备可访问。移动数据网络下不可用。
 本地地址：使用 localhost，仅限本设备访问。
 mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过名称访问，无需知道 IP。</string>
-  <string name="setting_page_web_server_desc">允许你通过网页访问 RikkaHub</string>
+  <string name="setting_page_web_server_desc">允许你通过网页访问 MaginX-Agent</string>
   <string name="setting_page_web_server_error">错误</string>
   <string name="setting_page_web_server_jwt_enable">启用身份验证</string>
   <string name="setting_page_web_server_jwt_enable_desc">访问网页界面时需要密码验证</string>
@@ -1824,9 +1830,9 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="assistant_page_local_tools_phone_use_title">Phone Use</string>
   <string name="assistant_page_local_tools_phone_use_desc">允许 AI 读取屏幕并操作此手机上的其他应用</string>
   <string name="assistant_page_local_tools_phone_use_service_off">无障碍服务已关闭。请将此开关关闭再打开，以进入设置。若该选项在系统中呈灰色不可用，请先在\"应用信息\"中为此应用允许受限设置。并且将应用的自启动开关打开，可以避免无障碍权限被频繁收回。</string>
-  <string name="assistant_page_local_tools_phone_use_enable_service">在无障碍设置中开启 \"RikkaHub Phone Use\"</string>
-  <string name="assistant_page_local_tools_phone_use_service_stopped">无障碍服务已被系统停止，但系统设置里仍显示开启（部分手机在最近任务中划掉应用后会这样）。请将此开关关闭再打开以进入设置，然后把 \"RikkaHub Phone Use\" 关闭再重新打开。在最近任务中锁定 RikkaHub 并允许自启动，可以避免再次发生。</string>
-  <string name="assistant_page_local_tools_phone_use_restart_service">请在无障碍设置中将 \"RikkaHub Phone Use\" 关闭再重新打开</string>
+  <string name="assistant_page_local_tools_phone_use_enable_service">在无障碍设置中开启 \"MaginX-Agent Phone Use\"</string>
+  <string name="assistant_page_local_tools_phone_use_service_stopped">无障碍服务已被系统停止，但系统设置里仍显示开启（部分手机在最近任务中划掉应用后会这样）。请将此开关关闭再打开以进入设置，然后把 \"MaginX-Agent Phone Use\" 关闭再重新打开。在最近任务中锁定 MaginX-Agent 并允许自启动，可以避免再次发生。</string>
+  <string name="assistant_page_local_tools_phone_use_restart_service">请在无障碍设置中将 \"MaginX-Agent Phone Use\" 关闭再重新打开</string>
   <string name="assistant_page_local_tools_phone_use_floating_window_required">请先开启后台悬浮窗</string>
   <string name="phone_use_accessibility_description">启用 Phone Use 工具后，允许 AI 助手读取屏幕并为您执行点按、滑动和文本输入。除非助手正在运行您请求的任务，否则不会执行任何操作。</string>
   <string name="setting_display_page_auto_compress_title">自动压缩上下文</string>
@@ -1891,7 +1897,7 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="quick_start_page_ready_title">一切就绪</string>
   <string name="quick_start_page_ready_desc">已经可以开始聊天了，下面的可选功能可以随时再来配置。</string>
   <string name="quick_start_page_setup_title">几分钟完成配置</string>
-  <string name="quick_start_page_setup_desc">RikkaHub 本身不提供模型，需要接入一个模型服务商。完成下面两个必要步骤就能开始聊天。</string>
+  <string name="quick_start_page_setup_desc">MaginX-Agent 本身不提供模型，需要接入一个模型服务商。完成下面两个必要步骤就能开始聊天。</string>
   <string name="quick_start_page_start_chat">开始聊天</string>
   <string name="quick_start_page_required_steps">必要步骤</string>
   <string name="quick_start_page_provider_title">配置提供商</string>
@@ -1913,12 +1919,12 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="quick_start_page_not_selected">未选择</string>
   <string name="quick_start_page_unnamed">未命名</string>
   <string name="quick_start_page_deepseek_title">从 DeepSeek 搬家</string>
-  <string name="quick_start_page_deepseek_desc">把 DeepSeek 网页版或 App 里的聊天记录导入 RikkaHub，再接上 DeepSeek API 就能接着聊。</string>
+  <string name="quick_start_page_deepseek_desc">把 DeepSeek 网页版或 App 里的聊天记录导入 MaginX-Agent，再接上 DeepSeek API 就能接着聊。</string>
   <string name="quick_start_page_deepseek_migrate_chats">迁移聊天记录</string>
   <string name="quick_start_page_deepseek_export_title">从 DeepSeek 导出数据</string>
   <string name="quick_start_page_deepseek_export_desc">在浏览器打开 DeepSeek 网页版并登录，进入「设置 → 数据管理」，选择导出全部对话，保存下载到的 ZIP 文件，不需要解压。</string>
   <string name="quick_start_page_deepseek_open_web">打开 DeepSeek 网页版</string>
-  <string name="quick_start_page_deepseek_import_title">导入到 RikkaHub</string>
+  <string name="quick_start_page_deepseek_import_title">导入到 MaginX-Agent</string>
   <string name="quick_start_page_deepseek_import_desc">选择刚才的 ZIP。每个会话导入当前显示的那条分支，包括思考过程和附件，会放进当前助手「%1$s」。导入过的会话会自动跳过，可以放心重复导入。</string>
   <string name="quick_start_page_deepseek_importing">正在导入…</string>
   <string name="quick_start_page_deepseek_import_another">再导入一个 ZIP</string>
@@ -1944,4 +1950,75 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="chain_of_thought_summary_steps">%1$d 个步骤</string>
   <string name="setting_display_page_swipe_to_conversation_map_title">左滑进入对话地图</string>
   <string name="setting_display_page_swipe_to_conversation_map_desc">在聊天页向左滑动打开对话地图。关闭后可避免滑动公式或代码时误触</string>
+
+  <!-- MaginX: 中文对照 (2026-12) -->
+  <string name="backup_restore_failed_keep_original">备份恢复失败，已保留原数据。请重新导入备份。</string>
+  <string name="dev_mode_badge">[开发模式]</string>
+  <string name="mcp_oauth_server_url_empty">Server URL 为空，无法授权</string>
+  <string name="mcp_oauth_cannot_determine_server">无法确定授权服务器</string>
+  <string name="mcp_oauth_missing_authorization_endpoint">授权服务器缺少 authorization_endpoint</string>
+  <string name="mcp_oauth_missing_token_endpoint">授权服务器缺少 token_endpoint</string>
+  <string name="mcp_oauth_callback_mismatch">OAuth 回调服务器地址不一致: %1$s</string>
+  <string name="mcp_oauth_no_dynamic_registration">授权服务器不支持动态注册，且未预配置 client_id</string>
+  <string name="mcp_oauth_discover_resource_failed">无法发现受保护资源元数据 (protected resource metadata)</string>
+  <string name="mcp_oauth_discover_server_failed">无法发现授权服务器元数据 (authorization server metadata): %1$s</string>
+  <string name="mcp_connection_lost_max_retries">连接断开，已达最大重连次数</string>
+  <string name="ocr_processing">正在识别图片…</string>
+  <string name="workspace_file_too_large_preview">文件过大, 无法预览 (%1$s bytes)</string>
+  <string name="drawer_statistics">统计数据</string>
+  <string name="chat_select_model_first">请先选择模型</string>
+  <string name="chat_stop_before_delete">请先停止生成再删除消息</string>
+  <string name="markdown_table_description">表格</string>
+  <string name="share_sheet_title">共享你的LLM模型</string>
+  <string name="workspace_export_result">导出结果</string>
+  <string name="workspace_cancel_selection">取消多选</string>
+  <string name="workspace_select_all">全选</string>
+  <string name="workspace_deselect_all">取消全选</string>
+  <string name="workspace_export_count">导出 (%1$d)</string>
+  <string name="workspace_exporting_progress">正在导出 %1$d/%2$d</string>
+  <string name="workspace_select_file">选择文件</string>
+  <string name="workspace_read_failed">读取文件失败</string>
+  <string name="workspace_source">源码</string>
+  <string name="workspace_preview">预览</string>
+  <string name="workspace_saved">已保存</string>
+  <string name="workspace_save_failed">保存失败</string>
+  <string name="workspace_create_file_failed">无法创建目标文件</string>
+  <string name="workspace_open_file_failed">无法打开目标文件</string>
+  <string name="workspace_export_failed">导出失败</string>
+  <string name="workspace_exported_files">已导出 %1$d/%2$d 个文件</string>
+  <string name="workspace_export_failed_with_error">导出失败：%1$s</string>
+  <string name="workspace_load_failed">加载工作区文件失败</string>
+  <string name="mcp_oauth_required">需要 OAuth 授权</string>
+  <string name="mcp_oauth_action">OAuth 授权</string>
+  <string name="mcp_authorizing">正在授权，请在浏览器中完成…</string>
+  <string name="mcp_cancel_authorization">取消授权</string>
+  <string name="donate_aifadian">爱发电</string>
+  <string name="tts_volcengine">火山引擎</string>
+  <string name="provider_added">已添加</string>
+  <string name="provider_discount_10">10% 优惠</string>
+  <string name="update_downloading">正在下载更新包…</string>
+  <string name="prompt_sample_user">你好啊</string>
+  <string name="prompt_sample_assistant">你好，有什么我可以帮你的吗？</string>
+  <string name="debug_test">测试</string>
+  <string name="debug_reset_chat_model">重置Chat模型</string>
+  <string name="debug_crash">崩溃</string>
+  <string name="debug_test_crash">测试崩溃</string>
+  <string name="debug_restored_assistant">恢复的助手 %1$d</string>
+  <string name="debug_test_text_long">这是一段很长的测试文本，用于测试 CursorWindow 的大小限制。</string>
+  <string name="debug_test_big_chat">超大对话测试 (%1$d MB)</string>
+  <string name="debug_test_message_count">%1$d条消息测试</string>
+  <string name="qq_group_copied">群号已复制</string>
+
+  <string name="mcp_oauth_timeout">OAuth 授权超时</string>
+  <string name="mcp_oauth_no_code">授权失败: 未返回授权码</string>
+  <string name="mcp_oauth_failed">授权失败: %1$s</string>
+  <string name="mcp_oauth_failed_desc">授权失败: %1$s (%2$s)</string>
+  <string name="media_read_image_failed">无法读取图片</string>
+  <string name="media_read_video_failed">无法读取视频</string>
+  <string name="workspace_delete_failed">删除失败</string>
+
+  <string name="workspace_import_failed">导入文件失败</string>
+  <string name="workspace_export_file_failed">导出文件失败</string>
+  <string name="workspace_rootfs_install_failed">Rootfs 安装失败</string>
+  <string name="workspace_command_failed">命令执行失败</string>
 </resources>
