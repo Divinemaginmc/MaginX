@@ -78,6 +78,7 @@ import org.koin.compose.koinInject
 import kotlin.math.roundToInt
 import kotlin.time.Clock
 import androidx.compose.ui.res.stringResource
+import com.maginx.agent.R
 
 @Preview(showBackground = true)
 @Composable

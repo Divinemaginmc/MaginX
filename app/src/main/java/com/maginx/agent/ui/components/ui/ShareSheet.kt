@@ -32,6 +32,7 @@ import com.maginx.agent.data.datastore.migration.migrateProviderQuotaQuery
 import com.maginx.agent.utils.JsonInstant
 import kotlin.io.encoding.Base64
 import androidx.compose.ui.res.stringResource
+import com.maginx.agent.R
 
 @Composable
 fun ShareSheet(

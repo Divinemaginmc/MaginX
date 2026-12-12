@@ -65,6 +65,7 @@ import kotlin.random.Random
 import kotlin.random.nextInt
 import kotlin.uuid.Uuid
 import androidx.compose.ui.res.stringResource
+import com.maginx.agent.R
 
 private enum class DebugTab(
     override val icon: ImageVector,
