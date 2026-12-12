@@ -5,6 +5,9 @@ on:
     branches: [main, arena/238055f9-maginx]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -69,8 +72,17 @@ jobs:
         with:
           name: debug-build-log
           path: build-output.log
+      - name: Emit build log as annotations
+        if: failure()
+        run: |
+          # Annotation lines are readable via the runs API even when log storage is unreachable
+          tail -n 120 build-output.log | sed 's/::/:::/g' | while IFS= read -r line; do
+            echo "::error file=ci.log::CILOG $line"
+          done
+          exit 1
       - name: Commit build log to repo
         if: failure()
+        continue-on-error: true
         run: |
           # Only commit once per failure (avoid re-trigger loops)
           LAST_SUBJECT=$(git log -1 --pretty=%s)
