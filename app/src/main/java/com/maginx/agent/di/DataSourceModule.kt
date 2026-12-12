@@ -34,7 +34,6 @@ import com.maginx.agent.data.remote.RemoteFileStore
 import com.maginx.agent.data.remote.SettingsProxyAuthenticator
 import com.maginx.agent.data.remote.SettingsProxySelector
 import com.maginx.agent.data.remote.SettingsSocks5Authenticator
-import com.maginx.agent.data.remote.SponsorAPI
 import com.maginx.agent.data.sync.BackupManager
 import com.maginx.agent.data.sync.S3Sync
 import com.maginx.agent.data.sync.webdav.WebDavSync
