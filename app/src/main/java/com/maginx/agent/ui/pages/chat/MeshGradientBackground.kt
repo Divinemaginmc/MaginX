@@ -17,11 +17,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import com.maginx.agent.ui.theme.LocalDarkMode
@@ -104,10 +102,19 @@ fun MeshGradientBackground(
         )
     }
 
-    // 光斑位图在组合里预渲染(只随尺寸/主题重建一次), draw 闭包里只做贴图
+    // 尺寸只在首次测量/旋转时变化, 渐变刷子只随它重建
     var boxSize by remember { mutableStateOf(IntSize.Zero) }
-    val blobImages = remember(palette, boxSize) {
-        makeBlobImages(palette.blobs, boxSize)
+    val (blobBrushes, blobRadii) = remember(palette, boxSize) {
+        val longestSide = maxOf(boxSize.width, boxSize.height).toFloat()
+        val brushes = palette.blobs.mapIndexed { i, spec ->
+            Brush.radialGradient(
+                colors = listOf(spec.color.copy(alpha = spec.centerAlpha), Color.Transparent),
+                center = Offset.Zero,
+                radius = longestSide * radiusFactors[i],
+            )
+        }.toTypedArray()
+        val radii = radiusFactors.map { longestSide * it }.toFloatArray()
+        brushes to radii
     }
 
     Box(
@@ -118,7 +125,8 @@ fun MeshGradientBackground(
     ) {
         Canvas(Modifier.fillMaxSize()) {
             drawBlobs(
-                images = blobImages,
+                brushes = blobBrushes,
+                radii = blobRadii,
                 p1 = { p1.value },
                 p2 = { p2.value },
                 p3 = { p3.value },
@@ -130,46 +138,19 @@ fun MeshGradientBackground(
     }
 }
 
-/** 预渲染四个光斑位图(降采样); 尺寸未测量时返回空。 */
-private fun makeBlobImages(blobs: List<BlobSpec>, size: IntSize): Array<ImageBitmap> {
-    val longestSide = maxOf(size.width, size.height)
-    if (longestSide <= 0) return emptyArray()
-    return blobs.mapIndexed { i, spec ->
-        val fullSize = (longestSide * radiusFactors[i] * 2).toInt().coerceAtLeast(2)
-        makeBlobImage(spec, fullSize, BLOB_TEXTURE_SCALE)
-    }.toTypedArray()
-}
-
-/** 光斑规格: 颜色 + 中心不透明度。 */
-private data class BlobSpec(
-    val color: Color,
-    val centerAlpha: Float,
-)
-
-/** 背景配色, 只随深浅色模式重建。 */
-private data class BlobPalette(
-    val baseGradient: Array<Pair<Float, Color>>,
-    val blobs: List<BlobSpec>,
-)
-
-/**
- * 画四个漂移光斑。
- *
- * 每个光斑的径向渐变(中心有色→边缘透明)本身不变, 只有圆心在动。
- * 每帧直接 fill 径向渐变很贵, 这里把光斑预先渲染成(降采样的)位图,
- * 每帧只做 4 次 drawImage 贴图, 代价小得多。
- */
-private const val BLOB_TEXTURE_SCALE = 0.33f
-
 // 各光斑半径占屏幕较长边的比例(蓝 / 青 / 淡蓝 / 暖)
 private val radiusFactors = floatArrayOf(0.36f, 0.28f, 0.30f, 0.26f)
 
 /**
- * 把预渲染的光斑位图贴到漂移后的圆心上, 每帧只有 4 次 drawImage。
- * 相位通过采样 lambda 在 draw 时读取(而不是组合时), 动画帧只触发重绘。
+ * 画四个漂移光斑。
+ *
+ * 径向渐变刷子以原点为中心预建(只随尺寸/主题重建), 每帧通过 canvas 平移到漂移后的圆心:
+ * Skia 的着色器缓存可以复用, 每帧代价接近普通贴图, 而不是每帧重建渐变着色器。
+ * 相位在 draw 时(而不是组合时)读取, 动画帧只触发重绘。
  */
 private fun DrawScope.drawBlobs(
-    images: Array<ImageBitmap>,
+    brushes: Array<Brush>,
+    radii: FloatArray,
     p1: () -> Float,
     p2: () -> Float,
     p3: () -> Float,
@@ -177,9 +158,7 @@ private fun DrawScope.drawBlobs(
 ) {
     val w = size.width
     val h = size.height
-    // 光斑半径取屏幕较长边的比例,够大才柔
-    val r = maxOf(w, h)
-    if (images.isEmpty() || r <= 0f) return
+    if (w <= 0f || h <= 0f || brushes.isEmpty()) return
     val phases = floatArrayOf(p1(), p2(), p3(), p4())
     // 圆心轨迹(和原来一致)
     val centers = arrayOf(
@@ -200,42 +179,10 @@ private fun DrawScope.drawBlobs(
             h * 0.34f + cos(phases[3] * 1.1f) * h * 0.16f,
         ),
     )
-    for (i in images.indices) {
-        val image = images[i]
-        val radius = r * radiusFactors[i]
-        val dst = (radius * 2).toInt()
-        drawImage(
-            image = image,
-            srcOffset = IntOffset.Zero,
-            srcSize = IntSize(image.width, image.height),
-            dstOffset = IntOffset(
-                (centers[i].x - radius).toInt(),
-                (centers[i].y - radius).toInt(),
-            ),
-            dstSize = IntSize(dst, dst),
-        )
+    for (i in brushes.indices) {
+        save()
+        translate(centers[i].x, centers[i].y)
+        drawCircle(brush = brushes[i], radius = radii[i], center = Offset.Zero)
+        restore()
     }
-}
-
-/** 把单个柔光斑(中心有色→边缘透明)预渲染成位图。 */
-private fun makeBlobImage(
-    spec: BlobSpec,
-    fullSize: Int,
-    scale: Float,
-): ImageBitmap {
-    val texSize = (fullSize * scale).toInt().coerceAtLeast(2)
-    val bitmap = ImageBitmap(texSize, texSize)
-    val canvas = androidx.compose.ui.graphics.Canvas(bitmap)
-    val center = texSize / 2f
-    canvas.drawCircle(
-        brush = Brush.radialGradient(
-            colors = listOf(spec.color.copy(alpha = spec.centerAlpha), Color.Transparent),
-            center = Offset(center, center),
-            radius = center,
-        ),
-        radius = center,
-        center = Offset(center, center),
-    )
-    canvas.close()
-    return bitmap
 }
