@@ -138,6 +138,18 @@ fun MeshGradientBackground(
     }
 }
 
+/** 光斑规格: 颜色 + 中心不透明度。 */
+private data class BlobSpec(
+    val color: Color,
+    val centerAlpha: Float,
+)
+
+/** 背景配色, 只随深浅色模式重建。 */
+private data class BlobPalette(
+    val baseGradient: Array<Pair<Float, Color>>,
+    val blobs: List<BlobSpec>,
+)
+
 // 各光斑半径占屏幕较长边的比例(蓝 / 青 / 淡蓝 / 暖)
 private val radiusFactors = floatArrayOf(0.36f, 0.28f, 0.30f, 0.26f)
 
