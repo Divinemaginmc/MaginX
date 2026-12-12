@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -202,13 +203,16 @@ private fun DrawScope.drawBlobs(
     for (i in images.indices) {
         val image = images[i]
         val radius = r * radiusFactors[i]
+        val dst = (radius * 2).toInt()
         drawImage(
             image = image,
-            topLeft = Offset(centers[i].x - radius, centers[i].y - radius),
-            dstSize = IntSize(
-                (radius * 2).toInt(),
-                (radius * 2).toInt(),
+            srcOffset = IntOffset.Zero,
+            srcSize = IntSize(image.width, image.height),
+            dstOffset = IntOffset(
+                (centers[i].x - radius).toInt(),
+                (centers[i].y - radius).toInt(),
             ),
+            dstSize = IntSize(dst, dst),
         )
     }
 }
