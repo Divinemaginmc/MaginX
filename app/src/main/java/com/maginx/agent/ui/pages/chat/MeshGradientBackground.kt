@@ -1,7 +1,6 @@
 package com.maginx.agent.ui.pages.chat
 
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.AnimatedValue
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -106,7 +105,13 @@ fun MeshGradientBackground(
             .background(Brush.verticalGradient(colorStops = palette.baseGradient)),
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            drawBlobs(palette.blobs, p1, p2, p3, p4)
+            drawBlobs(
+                blobs = palette.blobs,
+                p1 = { p1.value },
+                p2 = { p2.value },
+                p3 = { p3.value },
+                p4 = { p4.value },
+            )
         }
 
         content()
@@ -139,10 +144,10 @@ private val radiusFactors = floatArrayOf(0.36f, 0.28f, 0.30f, 0.26f)
 
 private fun DrawScope.drawBlobs(
     blobs: List<BlobSpec>,
-    p1: AnimatedValue<Float>,
-    p2: AnimatedValue<Float>,
-    p3: AnimatedValue<Float>,
-    p4: AnimatedValue<Float>,
+    p1: () -> Float,
+    p2: () -> Float,
+    p3: () -> Float,
+    p4: () -> Float,
 ) {
     drawWithCache {
         // 纹理降到 1/3 尺寸: 光斑是极柔的渐变, 放大后视觉上无差别, 内存也省 9 成
@@ -173,7 +178,7 @@ private fun DrawScope.drawBlobs(
             // 光斑半径取屏幕较长边的比例,够大才柔
             val r = maxOf(w, h)
             // 在这里(而不是组合时)读相位, 动画帧只重绘这个 Canvas
-            val phases = floatArrayOf(p1.value, p2.value, p3.value, p4.value)
+            val phases = floatArrayOf(p1(), p2(), p3(), p4())
             // 圆心轨迹(和原来一致)
             val centers = arrayOf(
                 Offset(
