@@ -75,8 +75,13 @@ jobs:
       - name: Emit build log as annotations
         if: failure()
         run: |
-          # Annotation lines are readable via the runs API even when log storage is unreachable
-          tail -n 120 build-output.log | sed 's/::/:::/g' | while IFS= read -r line; do
+          # Only ~13 annotations survive per check run (the LAST ones),
+          # so emit the most important lines LAST: the "What went wrong" summary.
+          {
+            grep -E "Execution failed for task|A failure occurred" build-output.log
+            grep -E "Caused by:" build-output.log
+            awk '/^\* What went wrong:/{f=1;next} /^\* (Try|Exception)/{f=0} f' build-output.log
+          } | sed 's/::/:::/g' | while IFS= read -r line; do
             echo "::error file=ci.log::CILOG $line"
           done
           exit 1
