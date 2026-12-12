@@ -86,6 +86,17 @@ class ChatVM(
     val conversation: StateFlow<Conversation> = chatService.getConversationFlow(_conversationId)
     var chatListInitialized by mutableStateOf(false) // 聊天列表是否已经滚动到底部
 
+    /** 首次使用引导：空会话且未关闭欢迎页时显示 */
+    val showWelcome: StateFlow<Boolean> = combine(conversation, settingsStore.settingsFlow) { conv, settings ->
+        conv.messageNodes.isEmpty() && !settings.welcomeDismissed
+    }.stateIn(viewModelScope, SharingStarted.Lazily, false)
+
+    fun dismissWelcome() {
+        viewModelScope.launch {
+            settingsStore.update { it.copy(welcomeDismissed = true) }
+        }
+    }
+
     // 聊天输入状态 - 保存在 ViewModel 中避免 TransactionTooLargeException
     val inputState = ChatInputState()
 

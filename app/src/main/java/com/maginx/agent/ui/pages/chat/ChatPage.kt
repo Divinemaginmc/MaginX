@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyListState
@@ -59,6 +60,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -73,11 +75,14 @@ import kotlinx.coroutines.launch
 import com.maginx.ai.provider.Model
 import com.maginx.ai.provider.ProviderSetting
 import me.rerere.hugeicons.HugeIcons
+import me.rerere.hugeicons.stroke.AiMagic
+import me.rerere.hugeicons.stroke.CloudServer
 import me.rerere.hugeicons.stroke.Delete01
 import me.rerere.hugeicons.stroke.LeftToRightListBullet
 import me.rerere.hugeicons.stroke.Menu03
 import me.rerere.hugeicons.stroke.MessageAdd01
 import me.rerere.hugeicons.stroke.MoreVertical
+import me.rerere.hugeicons.stroke.Rocket01
 import me.rerere.hugeicons.stroke.Share04
 import me.rerere.hugeicons.stroke.Sparkles
 import com.maginx.agent.R
@@ -287,6 +292,8 @@ private fun ChatPageContent(
     val toaster = LocalToaster.current
     val workspaceRepository: WorkspaceRepository = koinInject()
     val sessionActivity by vm.sessionActivity.collectAsStateWithLifecycle()
+    val showWelcome by vm.showWelcome.collectAsStateWithLifecycle()
+    val selectModelFirst = stringResource(R.string.chat_select_model_first)
 
     var previewMode by rememberSaveable { mutableStateOf(false) }
     val selectionState = rememberChatSelectionState()
@@ -402,7 +409,7 @@ private fun ChatPageContent(
                     },
                     onSendClick = {
                         if (currentChatModel == null) {
-                            toaster.show(stringResource(R.string.chat_select_model_first), type = ToastType.Error)
+                            toaster.show(selectModelFirst, type = ToastType.Error)
                             return@ChatInput
                         }
                         if (inputState.isEditing()) {
@@ -437,7 +444,18 @@ private fun ChatPageContent(
             },
             containerColor = Color.Transparent,
         ) { innerPadding ->
-            ChatList(
+            if (showWelcome) {
+                WelcomeCard(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                    onAddProvider = { navController.navigate(Screen.SettingProvider) },
+                    onChooseAssistant = { navController.navigate(Screen.Assistant) },
+                    onQuickStart = { navController.navigate(Screen.QuickStart) },
+                    onDismiss = vm::dismissWelcome,
+                )
+            } else {
+                ChatList(
                 innerPadding = innerPadding,
                 conversation = conversation,
                 state = chatListState,
@@ -506,7 +524,8 @@ private fun ChatPageContent(
                 onConversationSystemPromptChange = { newPrompt ->
                     vm.updateConversationSystemPrompt(newPrompt)
                 },
-            )
+                )
+            }
         }
 
         MaginConfirmDialog(
@@ -537,6 +556,93 @@ private fun ChatPageContent(
                 onStartVoiceMode = onStartVoiceMode,
                 onDismiss = { showFilesSheet = false },
             )
+        }
+    }
+}
+
+@Composable
+private fun WelcomeCard(
+    modifier: Modifier = Modifier,
+    onAddProvider: () -> Unit,
+    onChooseAssistant: () -> Unit,
+    onQuickStart: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Icon(
+            imageVector = HugeIcons.Sparkles,
+            contentDescription = null,
+            modifier = Modifier.size(44.dp),
+            tint = MaterialTheme.colorScheme.primary,
+        )
+        Spacer(Modifier.height(16.dp))
+        Text(
+            text = stringResource(R.string.welcome_title),
+            style = MaterialTheme.typography.titleLarge,
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = stringResource(R.string.welcome_subtitle),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(32.dp))
+        WelcomeActionRow(
+            icon = HugeIcons.CloudServer,
+            label = stringResource(R.string.welcome_add_provider),
+            onClick = onAddProvider,
+        )
+        Spacer(Modifier.height(10.dp))
+        WelcomeActionRow(
+            icon = HugeIcons.AiMagic,
+            label = stringResource(R.string.welcome_choose_assistant),
+            onClick = onChooseAssistant,
+        )
+        Spacer(Modifier.height(10.dp))
+        WelcomeActionRow(
+            icon = HugeIcons.Rocket01,
+            label = stringResource(R.string.welcome_quick_start),
+            onClick = onQuickStart,
+        )
+        Spacer(Modifier.height(16.dp))
+        TextButton(onClick = onDismiss) {
+            Text(stringResource(R.string.welcome_dismiss), style = MaterialTheme.typography.labelMedium)
+        }
+    }
+}
+
+@Composable
+private fun WelcomeActionRow(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(50),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp)
+                .padding(horizontal = 20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(Modifier.width(12.dp))
+            Text(label, style = MaterialTheme.typography.bodyLarge)
         }
     }
 }

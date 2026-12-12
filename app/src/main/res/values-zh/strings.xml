@@ -2021,4 +2021,11 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="workspace_export_file_failed">导出文件失败</string>
   <string name="workspace_rootfs_install_failed">Rootfs 安装失败</string>
   <string name="workspace_command_failed">命令执行失败</string>
+
+  <string name="welcome_title">欢迎使用 MaginX</string>
+  <string name="welcome_subtitle">你的私人 AI 中枢。自带密钥，无订阅、无锁定后端。</string>
+  <string name="welcome_add_provider">添加模型提供商</string>
+  <string name="welcome_choose_assistant">选择你的助手</string>
+  <string name="welcome_quick_start">打开快速入门指南</string>
+  <string name="welcome_dismiss">暂不</string>
 </resources>

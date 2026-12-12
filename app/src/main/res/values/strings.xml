@@ -2020,4 +2020,11 @@
   <string name="workspace_export_file_failed">Failed to export file</string>
   <string name="workspace_rootfs_install_failed">Rootfs install failed</string>
   <string name="workspace_command_failed">Command execution failed</string>
+
+  <string name="welcome_title">Welcome to MaginX</string>
+  <string name="welcome_subtitle">Your private AI hub. Bring your own keys — no subscriptions, no locked backends.</string>
+  <string name="welcome_add_provider">Add a model provider</string>
+  <string name="welcome_choose_assistant">Choose your assistant</string>
+  <string name="welcome_quick_start">Open quick start guide</string>
+  <string name="welcome_dismiss">Not now</string>
 </resources>
