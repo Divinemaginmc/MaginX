@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import me.rerere.hugeicons.HugeIcons
+import me.rerere.hugeicons.stroke.StopCircle
 import com.maginx.agent.R
 import kotlin.math.PI
 import kotlin.math.sin
@@ -161,14 +162,15 @@ internal fun VoiceCallScreen(
     }
 }
 
+@Composable
 private fun phaseLabel(phase: VoicePhase): String = when (phase) {
     VoicePhase.Off -> ""
-    VoicePhase.Connecting -> "Connecting…"
-    VoicePhase.Listening -> "Listening…"
-    VoicePhase.Transcribing -> "Thinking…"
-    VoicePhase.Waiting -> "Thinking…"
-    VoicePhase.Speaking -> "Speaking…"
-    VoicePhase.Error -> "Paused"
+    VoicePhase.Connecting -> stringResource(R.string.chat_page_voice_connecting)
+    VoicePhase.Listening -> stringResource(R.string.chat_page_voice_listening)
+    VoicePhase.Transcribing -> stringResource(R.string.chat_page_voice_transcribing)
+    VoicePhase.Waiting -> stringResource(R.string.chat_page_voice_waiting)
+    VoicePhase.Speaking -> stringResource(R.string.chat_page_voice_speaking)
+    VoicePhase.Error -> stringResource(R.string.chat_page_voice_paused)
 }
 
 /**
