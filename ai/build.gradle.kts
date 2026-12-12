@@ -1,12 +1,12 @@
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
-    id("rikkahub.android.library.compose")
+    id("maginx.android.library.compose")
     alias(libs.plugins.kotlin.serialization)
 }
 
 android {
-    namespace = "me.rerere.ai"
+    namespace = "com.maginx.ai"
 
     buildFeatures {
         // 请求体日志只在调试构建里打印，靠 BuildConfig.DEBUG 判断

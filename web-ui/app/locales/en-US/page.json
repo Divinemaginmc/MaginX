@@ -1,8 +1,8 @@
 {
   "conversations": {
     "meta": {
-      "title": "RikkaHub Web",
-      "description": "RikkaHub web client"
+      "title": "MaginX-Agent Web",
+      "description": "MaginX-Agent web client"
     },
     "preview": {
       "empty_message": "Empty message",
