@@ -83,7 +83,7 @@ class UpdateChecker(
         // 优先 arm64 APK，其次任意 APK，最后退回全部附件
         val downloads = all.filter { it.name.endsWith(".apk") && "arm64" in it.name }
             .ifEmpty { all.filter { it.name.endsWith(".apk") } }
-            .ifEmpty(all)
+            .ifEmpty { all }
         return UpdateInfo(version, publishedAt, changelog, downloads)
     }
 
