@@ -2027,4 +2027,22 @@
   <string name="welcome_choose_assistant">Choose your assistant</string>
   <string name="welcome_quick_start">Open quick start guide</string>
   <string name="welcome_dismiss">Not now</string>
+
+  <!-- Phase B · AURORA X home / empty state -->
+  <string name="home_title">What’s on your mind?</string>
+  <string name="home_subtitle">Start a conversation with %1$s.</string>
+  <string name="home_connect_model">Connect a model</string>
+  <string name="home_connect_model_hint">Pick a provider and model to start.</string>
+  <string name="home_recent">Recent</string>
+  <string name="home_empty_hint">No recent conversations yet.</string>
+  <string name="home_draft">Draft</string>
+  <string name="home_offline">Offline — messages will send once you’re back online.</string>
+  <string name="home_qa_write">Write</string>
+  <string name="home_qa_create">Create</string>
+  <string name="home_qa_code">Code</string>
+  <string name="home_qa_explore">Explore</string>
+  <string name="home_starter_write">Draft a clear, concise piece about </string>
+  <string name="home_starter_create">Help me plan and create </string>
+  <string name="home_starter_code">Write clean, minimal code for </string>
+  <string name="home_starter_explore">Research and summarize </string>
 </resources>

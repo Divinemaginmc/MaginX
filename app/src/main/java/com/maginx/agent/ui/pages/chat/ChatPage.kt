@@ -1,8 +1,17 @@
 package com.maginx.agent.ui.pages.chat
 
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
 import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -44,6 +53,7 @@ import androidx.compose.material3.adaptive.currentWindowDpSize
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -54,11 +64,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -75,16 +87,12 @@ import kotlinx.coroutines.launch
 import com.maginx.ai.provider.Model
 import com.maginx.ai.provider.ProviderSetting
 import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.AiMagic
-import me.rerere.hugeicons.stroke.CloudServer
 import me.rerere.hugeicons.stroke.Delete01
 import me.rerere.hugeicons.stroke.LeftToRightListBullet
 import me.rerere.hugeicons.stroke.Menu03
 import me.rerere.hugeicons.stroke.MessageAdd01
 import me.rerere.hugeicons.stroke.MoreVertical
-import me.rerere.hugeicons.stroke.Rocket01
 import me.rerere.hugeicons.stroke.Share04
-import me.rerere.hugeicons.stroke.Sparkles
 import com.maginx.agent.R
 import com.maginx.agent.Screen
 import com.maginx.agent.data.datastore.ChatScrollMode
@@ -306,6 +314,7 @@ private fun ChatPageContent(
     val workspaceRepository: WorkspaceRepository = koinInject()
     val sessionActivity by vm.sessionActivity.collectAsStateWithLifecycle()
     val showWelcome by vm.showWelcome.collectAsStateWithLifecycle()
+    val recentConversations by vm.recentConversations.collectAsStateWithLifecycle()
     val selectModelFirst = stringResource(R.string.chat_select_model_first)
 
     var previewMode by rememberSaveable { mutableStateOf(false) }
@@ -458,14 +467,16 @@ private fun ChatPageContent(
             containerColor = Color.Transparent,
         ) { innerPadding ->
             if (showWelcome) {
-                WelcomeCard(
+                AuroraHome(
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(innerPadding),
-                    onAddProvider = { navController.navigate(Screen.SettingProvider) },
-                    onChooseAssistant = { navController.navigate(Screen.Assistant) },
-                    onQuickStart = { navController.navigate(Screen.QuickStart) },
-                    onDismiss = vm::dismissWelcome,
+                    assistantName = assistant.name.ifBlank { stringResource(R.string.assistant_page_default_assistant) },
+                    hasModel = currentChatModel != null,
+                    recentConversations = recentConversations,
+                    onConnectModel = { navController.navigate(Screen.SettingProvider) },
+                    onQuickAction = { starter -> inputState.setMessageText(starter) },
+                    onOpenConversation = { conv -> navigateToChatPage(navController, chatId = conv.id) },
                 )
             } else {
                 ChatList(
@@ -573,91 +584,271 @@ private fun ChatPageContent(
     }
 }
 
+/**
+ * Phase B · AURORA X 首页空状态(替代旧的居中 WelcomeCard)。
+ * 左对齐的编辑式布局:漂浮的 AURORA X 标识 + "What's on your mind?" 标题 +
+ * 真实快捷操作(填充输入框)+ 真实最近会话,覆盖无模型 / 首次 / 有草稿 / 离线等状态。
+ */
 @Composable
-private fun WelcomeCard(
+private fun AuroraHome(
     modifier: Modifier = Modifier,
-    onAddProvider: () -> Unit,
-    onChooseAssistant: () -> Unit,
-    onQuickStart: () -> Unit,
-    onDismiss: () -> Unit,
+    assistantName: String,
+    hasModel: Boolean,
+    recentConversations: List<Conversation>,
+    onConnectModel: () -> Unit,
+    onQuickAction: (String) -> Unit,
+    onOpenConversation: (Conversation) -> Unit,
 ) {
+    val isOffline = !rememberNetworkOnline()
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.Top,
     ) {
-        Icon(
-            imageVector = HugeIcons.Sparkles,
-            contentDescription = null,
-            modifier = Modifier.size(44.dp),
-            tint = MaterialTheme.colorScheme.primary,
-        )
-        Spacer(Modifier.height(16.dp))
+        if (isOffline) {
+            AuroraOfflineBanner()
+            Spacer(Modifier.height(16.dp))
+        }
+        // 漂浮的 AURORA X 标识(柔光晕,随主题明暗自适应)
+        Box(
+            modifier = Modifier
+                .size(104.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.radialGradient(
+                            colors = listOf(
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0f),
+                            ),
+                        ),
+                        shape = CircleShape,
+                    ),
+            )
+            Image(
+                painter = painterResource(R.drawable.ic_aurex),
+                contentDescription = null,
+                modifier = Modifier.size(72.dp),
+            )
+        }
+        Spacer(Modifier.height(20.dp))
         Text(
-            text = stringResource(R.string.welcome_title),
-            style = MaterialTheme.typography.titleLarge,
+            text = stringResource(R.string.home_title),
+            style = MaterialTheme.typography.headlineSmall,
         )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(6.dp))
         Text(
-            text = stringResource(R.string.welcome_subtitle),
+            text = if (hasModel) {
+                stringResource(R.string.home_subtitle, assistantName)
+            } else {
+                stringResource(R.string.home_connect_model_hint)
+            },
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
         )
-        Spacer(Modifier.height(32.dp))
-        WelcomeActionRow(
-            icon = HugeIcons.CloudServer,
-            label = stringResource(R.string.welcome_add_provider),
-            onClick = onAddProvider,
-        )
-        Spacer(Modifier.height(10.dp))
-        WelcomeActionRow(
-            icon = HugeIcons.AiMagic,
-            label = stringResource(R.string.welcome_choose_assistant),
-            onClick = onChooseAssistant,
-        )
-        Spacer(Modifier.height(10.dp))
-        WelcomeActionRow(
-            icon = HugeIcons.Rocket01,
-            label = stringResource(R.string.welcome_quick_start),
-            onClick = onQuickStart,
-        )
-        Spacer(Modifier.height(16.dp))
-        TextButton(onClick = onDismiss) {
-            Text(stringResource(R.string.welcome_dismiss), style = MaterialTheme.typography.labelMedium)
+        Spacer(Modifier.height(20.dp))
+        if (hasModel) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                AuroraQuickAction(
+                    label = stringResource(R.string.home_qa_write),
+                    starter = stringResource(R.string.home_starter_write),
+                    onClick = onQuickAction,
+                    modifier = Modifier.weight(1f),
+                )
+                AuroraQuickAction(
+                    label = stringResource(R.string.home_qa_create),
+                    starter = stringResource(R.string.home_starter_create),
+                    onClick = onQuickAction,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                AuroraQuickAction(
+                    label = stringResource(R.string.home_qa_code),
+                    starter = stringResource(R.string.home_starter_code),
+                    onClick = onQuickAction,
+                    modifier = Modifier.weight(1f),
+                )
+                AuroraQuickAction(
+                    label = stringResource(R.string.home_qa_explore),
+                    starter = stringResource(R.string.home_starter_explore),
+                    onClick = onQuickAction,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        } else {
+            AuroraConnectButton(onClick = onConnectModel)
+        }
+        val recent = recentConversations.take(3)
+        if (recent.isNotEmpty()) {
+            Spacer(Modifier.height(24.dp))
+            Text(
+                text = stringResource(R.string.home_recent),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(4.dp))
+            recent.forEach { conv ->
+                AuroraRecentRow(conversation = conv) { onOpenConversation(conv) }
+            }
+        } else if (hasModel) {
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = stringResource(R.string.home_empty_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+            )
         }
     }
 }
 
 @Composable
-private fun WelcomeActionRow(
-    icon: ImageVector,
+private fun AuroraQuickAction(
     label: String,
+    starter: String,
+    onClick: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        onClick = { onClick(starter) },
+        modifier = modifier,
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+@Composable
+private fun AuroraConnectButton(onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.primary,
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = stringResource(R.string.home_connect_model),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onPrimary,
+            )
+        }
+    }
+}
+
+@Composable
+private fun AuroraRecentRow(
+    conversation: Conversation,
     onClick: () -> Unit,
 ) {
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(50),
+        shape = RoundedCornerShape(12.dp),
+        color = Color.Transparent,
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 10.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Image(
+                painter = painterResource(R.drawable.ic_aurex_diamond),
+                contentDescription = null,
+                modifier = Modifier.size(14.dp),
+            )
+            Spacer(Modifier.width(12.dp))
+            Text(
+                text = conversation.title.ifBlank { stringResource(R.string.chat_page_new_chat) },
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun AuroraOfflineBanner() {
+    Surface(
+        shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(52.dp)
-                .padding(horizontal = 20.dp),
+                .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
+            Text(
+                text = stringResource(R.string.home_offline),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.weight(1f),
             )
-            Spacer(Modifier.width(12.dp))
-            Text(label, style = MaterialTheme.typography.bodyLarge)
         }
     }
+}
+
+/** 实时网络状态(ConnectivityManager 回调驱动;无网络时首页显示离线提示)。 */
+@Composable
+private fun rememberNetworkOnline(): Boolean {
+    val context = LocalContext.current
+    val online = remember { mutableStateOf(true) }
+    DisposableEffect(context) {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+        if (cm != null) {
+            val refresh = {
+                val caps = cm.activeNetwork?.let(cm::getNetworkCapabilities)
+                online.value = caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) ?: false
+            }
+            refresh()
+            val callback = object : ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: Network) = refresh()
+                override fun onLost(network: Network) = refresh()
+                override fun onCapabilitiesChanged(network: Network, nc: NetworkCapabilities) = refresh()
+            }
+            try {
+                cm.registerDefaultNetworkCallback(callback)
+            } catch (_: SecurityException) {
+                // 无权限时忽略,保持默认 online
+            } catch (_: IllegalArgumentException) {
+                // 不支持默认网络回调时忽略
+            }
+            onDispose {
+                try {
+                    cm.unregisterNetworkCallback(callback)
+                } catch (_: IllegalArgumentException) {
+                    // no-op
+                }
+            }
+        }
+    }
+    return online.value
 }
 
 @Composable
@@ -780,34 +971,13 @@ private fun TopBar(
         },
         title = {
             if (conversation.messageNodes.isEmpty()) {
-                // 空会话: "支持" 胶囊(同目标 app 顶部 pill 的位置)
-                Surface(
-                    onClick = {
-                        navController.navigate(Screen.SettingDonate)
-                    },
-                    shape = RoundedCornerShape(50),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    modifier = Modifier.padding(horizontal = 4.dp),
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Icon(
-                            imageVector = HugeIcons.Sparkles,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(16.dp),
-                        )
-                        Text(
-                            text = stringResource(R.string.setting_page_donate),
-                            color = MaterialTheme.colorScheme.primary,
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                    }
-                }
+                // 空会话: 顶部只显示助手名;支持 / 捐赠入口已移到"设置"
+                Text(
+                    text = assistant.name.ifBlank { stringResource(R.string.chat_page_new_chat) },
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
             } else {
                 val editTitleWarning = stringResource(R.string.chat_page_edit_title_warning)
                 Surface(

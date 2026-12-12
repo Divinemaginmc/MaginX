@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -50,6 +51,7 @@ import com.maginx.agent.data.model.MessageNode
 import com.maginx.agent.data.model.NodeFavoriteTarget
 import com.maginx.agent.data.model.getAssistantOf
 import com.maginx.agent.data.model.getChatModelOf
+import com.maginx.agent.data.repository.ConversationRepository
 import com.maginx.agent.data.repository.FavoriteRepository
 import com.maginx.agent.service.BackgroundShellManager
 import com.maginx.agent.service.BackgroundShellTask
@@ -81,21 +83,37 @@ class ChatVM(
     private val backgroundShellManager: BackgroundShellManager,
     private val draftStore: ChatDraftStore,
     private val appScope: AppScope,
+    private val conversationRepository: ConversationRepository,
 ) : ViewModel() {
     private val _conversationId: Uuid = Uuid.parse(id)
     val conversation: StateFlow<Conversation> = chatService.getConversationFlow(_conversationId)
     var chatListInitialized by mutableStateOf(false) // 聊天列表是否已经滚动到底部
 
-    /** 首次使用引导：空会话且未关闭欢迎页时显示 */
-    val showWelcome: StateFlow<Boolean> = combine(conversation, settingsStore.settingsFlow) { conv, settings ->
-        conv.messageNodes.isEmpty() && !settings.welcomeDismissed
-    }.stateIn(viewModelScope, SharingStarted.Lazily, false)
+    /** 首页空状态:会话为空时显示(编辑式空状态,覆盖首次 / 新建 / 回访 / 空历史;非一次性引导) */
+    val showWelcome: StateFlow<Boolean> = conversation
+        .map { it.messageNodes.isEmpty() }
+        .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     fun dismissWelcome() {
         viewModelScope.launch {
             settingsStore.update { it.copy(welcomeDismissed = true) }
         }
     }
+
+    /** 最近会话(首页空状态 "Recent" 区,按当前助手过滤;每次进入首页都会重新拉取) */
+    val recentConversations: StateFlow<List<Conversation>> = conversation
+        .map { it.assistantId }
+        .flatMapLatest { assistantId ->
+            flow {
+                try {
+                    emit(conversationRepository.getRecentConversations(assistantId, 5))
+                } catch (e: Exception) {
+                    Log.w(TAG, "recentConversations", e)
+                    emit(emptyList())
+                }
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     // 聊天输入状态 - 保存在 ViewModel 中避免 TransactionTooLargeException
     val inputState = ChatInputState()
