@@ -2,11 +2,16 @@ name: Debug APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, arena/238055f9-maginx]
   workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
 
 jobs:
   build:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -15,10 +20,25 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Install web-ui dependencies
+        working-directory: web-ui
+        run: pnpm install --frozen-lockfile
+
       - name: Create dummy google-services.json
         run: |
           PKG=$(grep -oE 'applicationId\s*=?\s*"[^"]+"' app/build.gradle* | head -n 1 | sed -E 's/.*"([^"]+)".*/\1/')
-          [ -n "$PKG" ] || PKG="me.rerere.rikkahub"
+          [ -n "$PKG" ] || PKG="com.maginx.agent"
+          # debug build type adds applicationIdSuffix ".debug", so provide both clients
           cat > app/google-services.json << JSON
           {
             "project_info": {
@@ -39,6 +59,19 @@ jobs:
                     "current_key": "AIzaSyDummyDebugKey000000000000000000"
                   }
                 ]
+              },
+              {
+                "client_info": {
+                  "mobilesdk_app_id": "1:100000000000:android:1111111111111111111111",
+                  "android_client_info": {
+                    "package_name": "${PKG}.debug"
+                  }
+                },
+                "api_key": [
+                  {
+                    "current_key": "AIzaSyDummyDebugKey000000000000000000"
+                  }
+                ]
               }
             ],
             "configuration_version": "1"
@@ -47,8 +80,79 @@ jobs:
       - name: Build debug APK
         run: |
           chmod +x gradlew
-          ./gradlew assembleGithubDebug
+          ./gradlew assembleGithubDebug --stacktrace 2>&1 | tee build-output.log
+          exit "${PIPESTATUS[0]}"
+      - name: Upload build log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-build-log
+          path: build-output.log
+      - name: Emit build log as annotations
+        if: failure()
+        run: |
+          # Only ~13 annotations survive per check run (the LAST ones),
+          # so emit the most important lines LAST: the e:/error: lines with file:line:col.
+          {
+            awk '/^\* What went wrong:/{f=1;next} /^\* (Try|Exception)/{f=0} f' build-output.log
+            grep -E "^e: |error: " build-output.log | head -n 8
+          } | sed 's/::/:::/g' | while IFS= read -r line; do
+            echo "::error file=ci.log::CILOG $line"
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
+        if: success()
         with:
           name: maginx-debug-apk
           path: app/build/outputs/apk/github/debug/*.apk
+
+  # 手动触发（workflow_dispatch）：把最近一次成功构建的 APK 发到滚动 Release（tag: debug-apk），
+  # 得到一个可以长期使用的下载链接，便于装到手机上验证
+  publish:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Find latest successful debug build
+        id: find
+        run: |
+          RUN_ID=$(gh run list --workflow=debug-apk.yml --branch="${{ github.ref_name }}" --status=success --limit 1 --json databaseId --jq '.[0].databaseId')
+          if [ -z "$RUN_ID" ]; then
+            echo "::error::no successful Debug APK run found on ${{ github.ref_name }}"
+            exit 1
+          fi
+          echo "run_id=$RUN_ID" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Download maginx-debug-apk artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ steps.find.outputs.run_id }}
+        run: |
+          ART_ID=$(gh api repos/"$GITHUB_REPOSITORY"/actions/runs/"$RUN_ID"/artifacts \
+            --jq '.artifacts[] | select(.name=="maginx-debug-apk") | .id')
+          if [ -z "$ART_ID" ]; then
+            echo "::error::maginx-debug-apk artifact not found in run $RUN_ID"
+            exit 1
+          fi
+          gh api repos/"$GITHUB_REPOSITORY"/actions/artifacts/"$ART_ID"/zip > maginx-debug-apk.zip
+          mkdir -p dist
+          unzip -j -o maginx-debug-apk.zip -d dist
+          ls -l dist
+
+      - name: Upload to rolling debug-apk release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK_FILE=$(ls dist/*.apk | head -n 1)
+          APK_NAME=$(basename "$APK_FILE")
+          if gh release view debug-apk >/dev/null 2>&1; then
+            gh release upload debug-apk "$APK_FILE" --clobber
+          else
+            gh release create debug-apk "$APK_FILE" \
+              --title "Debug APK (rolling)" \
+              --notes "Debug build of MaginX-Agent (applicationId com.maginx.agent.debug). For testing only, not for Play."
+          fi
+          echo "Download: https://github.com/$GITHUB_REPOSITORY/releases/download/debug-apk/$APK_NAME"
