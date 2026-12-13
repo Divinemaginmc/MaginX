@@ -94,13 +94,21 @@ jobs:
           set -euo pipefail
           APK="$(find app/build/outputs/apk/github/perf -type f -name '*arm64-v8a-perf.apk' -print -quit)"
           test -n "$APK" || { echo '::error::ARM64 performance APK was not produced'; exit 1; }
-          APP_ID="$(apkanalyzer manifest application-id "$APK")"
-          DEBUGGABLE="$(apkanalyzer manifest debuggable "$APK")"
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          AAPT="$(find "$SDK/build-tools" -type f -name aapt -print | sort -V | tail -n 1)"
+          APKSIGNER="$(find "$SDK/build-tools" -type f -name apksigner -print | sort -V | tail -n 1)"
+          test -x "$AAPT" || { echo '::error::Android aapt tool not found'; exit 1; }
+          test -x "$APKSIGNER" || { echo '::error::Android apksigner tool not found'; exit 1; }
+          BADGING="$("$AAPT" dump badging "$APK")"
+          APP_ID="$(printf '%s\n' "$BADGING" | sed -n "s/^package: name='\\([^']*\\)'.*/\\1/p")"
           test "$APP_ID" = "com.maginx.agent.perf" || { echo "::error::Unexpected application id: $APP_ID"; exit 1; }
-          test "$DEBUGGABLE" = "false" || { echo '::error::Performance APK is debuggable'; exit 1; }
+          if printf '%s\n' "$BADGING" | grep -q '^application-debuggable'; then
+            echo '::error::Performance APK is debuggable'
+            exit 1
+          fi
           test -s app/build/outputs/mapping/githubPerf/mapping.txt || { echo '::error::R8 mapping missing'; exit 1; }
           unzip -l "$APK" | grep -q 'assets/dexopt/baseline.prof' || { echo '::error::Packaged Baseline Profile missing'; exit 1; }
-          apksigner verify --verbose "$APK"
+          "$APKSIGNER" verify --verbose "$APK"
           mkdir -p dist
           cp "$APK" dist/MaginX-performance-arm64-v8a.apk
           cp app/build/outputs/mapping/githubPerf/mapping.txt dist/mapping.txt
