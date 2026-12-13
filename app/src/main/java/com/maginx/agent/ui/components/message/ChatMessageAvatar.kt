@@ -1,5 +1,6 @@
 package com.maginx.agent.ui.components.message
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
@@ -68,6 +69,11 @@ fun ChatMessageAssistantAvatar(
             verticalAlignment = Alignment.CenterVertically,
             modifier = modifier
         ) {
+            Image(
+                painter = androidx.compose.ui.res.painterResource(com.maginx.agent.R.drawable.ic_aurex_diamond),
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+            )
             if (useAssistantAvatar) {
                 if (showIcon) {
                     UIAvatar(
