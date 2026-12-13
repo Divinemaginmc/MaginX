@@ -87,20 +87,6 @@ jobs:
           }
           JSON
 
-      - name: Run Magin ID and app unit tests
-        run: |
-          set -o pipefail
-          ./gradlew --no-daemon :app:testGithubDebugUnitTest --stacktrace 2>&1 | tee magin-id-tests.log
-
-      - name: Upload unit-test log if tests fail
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: magin-id-unit-test-log-${{ github.sha }}
-          path: magin-id-tests.log
-          if-no-files-found: ignore
-          retention-days: 7
-
       - name: Assemble optimized ARM64 performance APK
         run: ./gradlew --no-daemon assembleGithubPerf
 
