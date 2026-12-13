@@ -179,6 +179,7 @@ internal val SETTINGS_FIELDS: List<SettingsField<*, *>> = with(SettingsStore) {
 
         // 赞助提醒
         plain(SPONSOR_ALERT_DISMISSED_AT, Settings::sponsorAlertDismissedAt) { copy(sponsorAlertDismissedAt = it) },
+        plain(WELCOME_DISMISSED, Settings::welcomeDismissed) { copy(welcomeDismissed = it) },
     )
 }
 

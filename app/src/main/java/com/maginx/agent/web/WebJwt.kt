@@ -67,14 +67,18 @@ internal object WebJwt {
         if (header.string("alg") != ALGORITHM) return false
 
         val payload = decodeJson(payloadPart) ?: return false
-        if (payload.string("iss") != issuer) return false
+        val tokenIssuer = payload.string("iss")
+        val acceptedIssuers = if (issuer == "maginx-web") setOf(issuer, "rikkahub-web") else setOf(issuer)
+        if (tokenIssuer !in acceptedIssuers) return false
         if (payload.string("sub") != subject) return false
         val audiences = when (val aud = payload["aud"]) {
             is JsonPrimitive -> listOfNotNull(aud.contentOrNull)
             is JsonArray -> aud.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
             else -> emptyList()
         }
-        if (audience !in audiences) return false
+        val hasAudience = audience in audiences ||
+            audience == "maginx-web-client" && "rikkahub-web-client" in audiences
+        if (!hasAudience) return false
 
         val nowSeconds = nowMillis / 1000
         val expiresAt = payload.long("exp") ?: return false
