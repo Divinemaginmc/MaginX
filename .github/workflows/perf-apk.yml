@@ -1,7 +1,9 @@
 name: Performance APK
 
 on:
-  # Intentional manual run: it requires the dedicated, persistent PERF_* signing secrets.
+  # Build this test APK on branch updates as well as on demand after the workflow reaches default.
+  push:
+    branches: [arena/238055f9-maginx]
   workflow_dispatch:
 
 permissions:
