@@ -361,4 +361,32 @@ val DEFAULT_PROVIDERS = listOf(
             resultPath = "balance_infos[0].total_available",
         ),
     ),
+    ProviderSetting.OpenAI(
+        id = Uuid.parse("7ca15f41-3f9b-47e9-a510-400000000001"),
+        name = "Kilo AI Gateway (Free Models)",
+        baseUrl = "https://ai-gateway.kilo.ai/api/v1",
+        apiKey = "",
+        enabled = true,
+        builtIn = true,
+        description = {
+            Text("Kilo's OpenAI-compatible gateway. Free models can be used without an account or API key; anonymous usage is rate-limited by IP. Choose a currently free model from the live model list. Do not send confidential data to trial/free routes.")
+        },
+        shortDescription = {
+            Text("Keyless access to currently free models; subject to IP rate limits")
+        },
+    ),
+    ProviderSetting.OpenAI(
+        id = Uuid.parse("7ca15f41-3f9b-47e9-a510-400000000002"),
+        name = "AI Horde (Anonymous)",
+        baseUrl = "https://oai.aihorde.net/v1",
+        apiKey = "0000000000",
+        enabled = true,
+        builtIn = true,
+        description = {
+            Text("Community-run distributed text inference using volunteer workers. Anonymous access needs no registration but has lowest queue priority and may be restricted during high load. For better priority, use your own AI Horde key.")
+        },
+        shortDescription = {
+            Text("Free community inference; anonymous requests may wait in a queue")
+        },
+    ),
 )

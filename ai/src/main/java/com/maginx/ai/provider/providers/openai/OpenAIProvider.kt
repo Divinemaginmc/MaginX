@@ -60,11 +60,14 @@ class OpenAIProvider(
 
     override suspend fun listModels(providerSetting: ProviderSetting.OpenAI): List<Model> =
         withContext(Dispatchers.IO) {
-            val key = keyRoulette.next(providerSetting.apiKey, providerSetting.id.toString())
             val request = Request.Builder()
                 .url("${providerSetting.baseUrl}/models")
                 .headers(providerSetting.mergeCustomHeaders())
-                .addHeader("Authorization", "Bearer $key")
+                .apply {
+                    providerSetting.apiKey.takeIf(String::isNotBlank)?.let { apiKey ->
+                        header("Authorization", "Bearer ${keyRoulette.next(apiKey, providerSetting.id.toString())}")
+                    }
+                }
                 .get()
                 .build()
 
