@@ -31,6 +31,13 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
+        // Public Web OAuth client ID accepted by maginx-auth. Never use a client secret.
+        val maginWebId = project.providers.gradleProperty("MAGIN_GOOGLE_WEB_CLIENT_ID")
+            .orElse(project.providers.environmentVariable("MAGIN_GOOGLE_WEB_CLIENT_ID"))
+            .orNull.orEmpty().trim()
+        require(maginWebId.isBlank() || Regex("[a-zA-Z0-9_-]+[.]apps[.]googleusercontent[.]com").matches(maginWebId))
+        buildConfigField("String", "MAGIN_GOOGLE_WEB_CLIENT_ID", "\"$maginWebId\"")
+
         ndk {
             abiFilters += listOf("arm64-v8a", "x86_64")
         }
@@ -243,6 +250,9 @@ dependencies {
     implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.browser)
+    implementation("androidx.credentials:credentials:1.5.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.5.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
     implementation(libs.androidx.profileinstaller)
     implementation(libs.termux.terminal.view) {
         // terminal-emulator 由仓库内的 :terminal 模块提供, 不再引入上游 aar

@@ -12,6 +12,8 @@ permissions:
 jobs:
   build-perf-apk:
     runs-on: ubuntu-latest
+    env:
+      MAGIN_GOOGLE_WEB_CLIENT_ID: ${{ secrets.MAGIN_GOOGLE_WEB_CLIENT_ID }}
     steps:
       - uses: actions/checkout@v4
 
@@ -84,6 +86,9 @@ jobs:
             "configuration_version": "1"
           }
           JSON
+
+      - name: Run Magin ID and app unit tests
+        run: ./gradlew --no-daemon :app:testGithubDebugUnitTest
 
       - name: Assemble optimized ARM64 performance APK
         run: ./gradlew --no-daemon assembleGithubPerf
