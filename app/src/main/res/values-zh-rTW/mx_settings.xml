@@ -1,0 +1,5 @@
+<resources>
+    <string name="mx_local_profile">本機個人資料</string>
+    <string name="mx_allow_notifications">允許通知</string>
+    <string name="mx_empty_search">找不到相符的設定</string>
+</resources>

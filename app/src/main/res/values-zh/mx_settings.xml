@@ -1,0 +1,5 @@
+<resources>
+    <string name="mx_local_profile">本地个人资料</string>
+    <string name="mx_allow_notifications">允许通知</string>
+    <string name="mx_empty_search">没有匹配的设置</string>
+</resources>

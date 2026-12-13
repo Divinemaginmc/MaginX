@@ -1,0 +1,18 @@
+<resources>
+    <string name="mx_paused">Update reminders paused · Manage</string>
+    <string name="mx_check">Check again</string>
+    <string name="mx_checking">Checking published builds…</string>
+    <string name="mx_perf">Performance test builds</string>
+    <string name="mx_debug">Debug builds</string>
+    <string name="mx_stable">Stable releases</string>
+    <string name="mx_wait">Retry in %1$d s</string>
+    <string name="mx_no_build">No matching APK found on this channel.</string>
+    <string name="mx_rolling">Rolling APK · compare before installing</string>
+    <string name="mx_posted">An APK was posted after this install. Review build</string>
+    <string name="mx_rate">GitHub is limiting requests. Try again after the countdown.</string>
+    <string name="mx_denied">GitHub denied access to this release.</string>
+    <string name="mx_unavailable">The release feed is unavailable.</string>
+    <string name="mx_network">Could not read releases. Check your connection or retry.</string>
+    <string name="mx_current">No newer compatible release found.</string>
+    <string name="mx_build_page">View releases on GitHub</string>
+</resources>

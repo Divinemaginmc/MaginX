@@ -1,0 +1,5 @@
+<resources>
+    <string name="mx_local_profile">Local profile</string>
+    <string name="mx_allow_notifications">Allow notifications</string>
+    <string name="mx_empty_search">No matching settings</string>
+</resources>

@@ -30,7 +30,7 @@ import typescript from "highlight.js/lib/languages/typescript";
 import xml from "highlight.js/lib/languages/xml";
 import yaml from "highlight.js/lib/languages/yaml";
 
-// 与 App 端 highlight 模块（highlight/src/main/java/me/rerere/highlight/languages）支持的语言保持一致
+// 与 App 端 highlight 模块（highlight/src/main/java/com/maginx/highlight/languages）支持的语言保持一致
 const LANGUAGES = {
   bash,
   c,

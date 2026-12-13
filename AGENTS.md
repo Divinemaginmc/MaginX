@@ -106,3 +106,12 @@ App 有一个 `distribution` 维度的 product flavor：`github`（默认）和 
 - If the user does not explicitly request localization, prioritize implementing functionality without considering
   localization. (e.g `Text("Hello world")`)
 - Add, translate or clean up strings with the `tools/i18n` CLI (Bun); see the `i18n-localization` skill.
+
+## Android Gradle and GitHub Actions verification
+
+- The repository's Android CI on GitHub Actions is the authoritative compilation and test environment whenever local Gradle execution is blocked by a missing JDK/Gradle distribution, Android SDK, or network restrictions.
+- Do **not** search PyPI or npm for JDK or Gradle distributions. Do not weaken signing, downgrade the Gradle wrapper, skip tests, or report static checks as compilation/tests.
+- For Android verification on a branch, use the existing `Debug APK` workflow (`.github/workflows/debug-apk.yml`) and `Performance APK` workflow (`.github/workflows/perf-apk.yml`). The latter runs `:app:testGithubDebugUnitTest` before assembling its performance APK; the debug workflow confirms app compilation and packaging.
+- To verify without replacing the rolling performance APK release asset, commit the intended changes with `[verify-only]` in the commit message and push that commit to the current branch. The performance workflow must still run tests, compile/package, validate signing and upload the run-scoped Actions artifact; only its rolling release publication step is skipped. A commit without this marker, or a normal manual workflow dispatch, keeps the existing publication behavior.
+- After pushing, capture the exact commit SHA and use `gh run list --workflow debug-apk.yml --branch <current-branch> --commit <sha>` and the equivalent `perf-apk.yml` query. Watch both run IDs with `gh run watch <run-id> --exit-status`; on failure inspect `gh run view <run-id> --log-failed`, fix the actual cause, then push another `[verify-only]` commit and repeat. Do not accept an older run or a different commit as verification.
+- Never include credentials, keystores, local properties, provider tokens, or private service configuration in a verification commit. Review staged filenames and content before committing.

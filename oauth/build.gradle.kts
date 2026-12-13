@@ -1,10 +1,10 @@
 plugins {
-    id("rikkahub.android.library")
+    id("maginx.android.library")
     alias(libs.plugins.kotlin.serialization)
 }
 
 android {
-    namespace = "me.rerere.oauth"
+    namespace = "com.maginx.oauth"
 }
 
 dependencies {

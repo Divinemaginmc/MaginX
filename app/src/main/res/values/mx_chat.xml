@@ -1,0 +1,6 @@
+<resources>
+    <string name="mx_menu">Open navigation</string>
+    <string name="mx_voice_setup">Set up voice input</string>
+    <string name="mx_fullscreen">Expand editor</string>
+    <string name="mx_prompts">Quick messages</string>
+</resources>

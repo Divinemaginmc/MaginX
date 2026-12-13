@@ -15,7 +15,7 @@ plugins {
 }
 
 android {
-    namespace = "me.rerere.rikkahub"
+    namespace = "com.maginx.agent"
     compileSdk {
         version = release(37) {
             minorApiLevel = 2
@@ -23,13 +23,20 @@ android {
     }
 
     defaultConfig {
-        applicationId = "me.rerere.rikkahub"
+        applicationId = "com.maginx.agent"
         minSdk = 26
         targetSdk = 37
         versionCode = 201
         versionName = "3.3.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Public Web OAuth client ID accepted by maginx-auth. Never use a client secret.
+        val maginWebId = project.providers.gradleProperty("MAGIN_GOOGLE_WEB_CLIENT_ID")
+            .orElse(project.providers.environmentVariable("MAGIN_GOOGLE_WEB_CLIENT_ID"))
+            .orNull.orEmpty().trim()
+        require(maginWebId.isBlank() || Regex("[a-zA-Z0-9_-]+[.]apps[.]googleusercontent[.]com").matches(maginWebId))
+        buildConfigField("String", "MAGIN_GOOGLE_WEB_CLIENT_ID", "\"$maginWebId\"")
 
         ndk {
             abiFilters += listOf("arm64-v8a", "x86_64")
@@ -49,6 +56,28 @@ android {
     }
 
     signingConfigs {
+        create("perfTest") {
+            val localProperties = Properties()
+            val localPropertiesFile = rootProject.file("local.properties")
+            if (localPropertiesFile.exists()) {
+                localProperties.load(FileInputStream(localPropertiesFile))
+            }
+
+            // Dedicated, persistent test identity. Never fall back to the production key.
+            val storeFilePath = localProperties.getProperty("perfStoreFile")
+            val storePasswordValue = localProperties.getProperty("perfStorePassword")
+            val keyAliasValue = localProperties.getProperty("perfKeyAlias")
+            val keyPasswordValue = localProperties.getProperty("perfKeyPassword")
+            if (storeFilePath != null && storePasswordValue != null &&
+                keyAliasValue != null && keyPasswordValue != null
+            ) {
+                storeFile = rootProject.file(storeFilePath)
+                storePassword = storePasswordValue
+                keyAlias = keyAliasValue
+                keyPassword = keyPasswordValue
+            }
+        }
+
         create("release") {
             val localProperties = Properties()
             val localPropertiesFile = rootProject.file("local.properties")
@@ -79,11 +108,35 @@ android {
             optimization {
                 enable = true
             }
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "src/main/keepRules/maginx.keep",
+                "src/release/proguard-rules.pro",
+            )
             buildConfigField("String", "VERSION_NAME", "\"${android.defaultConfig.versionName}\"")
             buildConfigField("String", "VERSION_CODE", "\"${android.defaultConfig.versionCode}\"")
         }
         debug {
             applicationIdSuffix = ".debug"
+            buildConfigField("String", "VERSION_NAME", "\"${android.defaultConfig.versionName}\"")
+            buildConfigField("String", "VERSION_CODE", "\"${android.defaultConfig.versionCode}\"")
+        }
+        create("perf") {
+            // Release-derived optimization, but a distinct package and independent test certificate.
+            applicationIdSuffix = ".perf"
+            matchingFallbacks += listOf("release")
+            signingConfig = signingConfigs.getByName("perfTest")
+            isDebuggable = false
+            isJniDebuggable = false
+            optimization {
+                enable = true
+            }
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "src/main/keepRules/maginx.keep",
+                "src/perf/perf-optimization.pro",
+            )
+            isShrinkResources = true
             buildConfigField("String", "VERSION_NAME", "\"${android.defaultConfig.versionName}\"")
             buildConfigField("String", "VERSION_CODE", "\"${android.defaultConfig.versionCode}\"")
         }
@@ -197,6 +250,9 @@ dependencies {
     implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.browser)
+    implementation("androidx.credentials:credentials:1.5.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.5.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
     implementation(libs.androidx.profileinstaller)
     implementation(libs.termux.terminal.view) {
         // terminal-emulator 由仓库内的 :terminal 模块提供, 不再引入上游 aar
