@@ -49,6 +49,28 @@ android {
     }
 
     signingConfigs {
+        create("perfTest") {
+            val localProperties = Properties()
+            val localPropertiesFile = rootProject.file("local.properties")
+            if (localPropertiesFile.exists()) {
+                localProperties.load(FileInputStream(localPropertiesFile))
+            }
+
+            // Dedicated, persistent test identity. Never fall back to the production key.
+            val storeFilePath = localProperties.getProperty("perfStoreFile")
+            val storePasswordValue = localProperties.getProperty("perfStorePassword")
+            val keyAliasValue = localProperties.getProperty("perfKeyAlias")
+            val keyPasswordValue = localProperties.getProperty("perfKeyPassword")
+            if (storeFilePath != null && storePasswordValue != null &&
+                keyAliasValue != null && keyPasswordValue != null
+            ) {
+                storeFile = rootProject.file(storeFilePath)
+                storePassword = storePasswordValue
+                keyAlias = keyAliasValue
+                keyPassword = keyPasswordValue
+            }
+        }
+
         create("release") {
             val localProperties = Properties()
             val localPropertiesFile = rootProject.file("local.properties")
@@ -79,11 +101,35 @@ android {
             optimization {
                 enable = true
             }
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "src/main/keepRules/maginx.keep",
+                "src/release/proguard-rules.pro",
+            )
             buildConfigField("String", "VERSION_NAME", "\"${android.defaultConfig.versionName}\"")
             buildConfigField("String", "VERSION_CODE", "\"${android.defaultConfig.versionCode}\"")
         }
         debug {
             applicationIdSuffix = ".debug"
+            buildConfigField("String", "VERSION_NAME", "\"${android.defaultConfig.versionName}\"")
+            buildConfigField("String", "VERSION_CODE", "\"${android.defaultConfig.versionCode}\"")
+        }
+        create("perf") {
+            // Release-derived optimization, but a distinct package and independent test certificate.
+            applicationIdSuffix = ".perf"
+            matchingFallbacks += listOf("release")
+            signingConfig = signingConfigs.getByName("perfTest")
+            isDebuggable = false
+            isJniDebuggable = false
+            optimization {
+                enable = true
+            }
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "src/main/keepRules/maginx.keep",
+                "src/perf/perf-optimization.pro",
+            )
+            isShrinkResources = true
             buildConfigField("String", "VERSION_NAME", "\"${android.defaultConfig.versionName}\"")
             buildConfigField("String", "VERSION_CODE", "\"${android.defaultConfig.versionCode}\"")
         }

@@ -45,16 +45,27 @@ class StartupBenchmarks {
 
     @Test
     fun startupCompilationBaselineProfiles() =
-        benchmark(CompilationMode.Partial(BaselineProfileMode.Require))
+        benchmark(CompilationMode.Partial(BaselineProfileMode.Require), StartupMode.COLD)
 
-    private fun benchmark(compilationMode: CompilationMode) {
+    @Test
+    fun warmStartupWithBaselineProfiles() =
+        benchmark(CompilationMode.Partial(BaselineProfileMode.Require), StartupMode.WARM)
+
+    @Test
+    fun hotStartupWithBaselineProfiles() =
+        benchmark(CompilationMode.Partial(BaselineProfileMode.Require), StartupMode.HOT)
+
+    private fun benchmark(
+        compilationMode: CompilationMode,
+        startupMode: StartupMode = StartupMode.COLD,
+    ) {
         // The application id for the running build variant is read from the instrumentation arguments.
         rule.measureRepeated(
             packageName = InstrumentationRegistry.getArguments().getString("targetAppId")
                 ?: throw Exception("targetAppId not passed as instrumentation runner arg"),
             metrics = listOf(StartupTimingMetric()),
             compilationMode = compilationMode,
-            startupMode = StartupMode.COLD,
+            startupMode = startupMode,
             iterations = 10,
             setupBlock = {
                 pressHome()

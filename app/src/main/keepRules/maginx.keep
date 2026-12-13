@@ -1,5 +1,6 @@
-# Release builds may shrink and optimize code, but must not rename symbols.
--dontobfuscate
+# Keep application-specific reflective/JNI and serialization entry points while allowing R8
+# to shrink, optimize, and obfuscate all reachable code not covered by these rules.
+-keep class com.termux.terminal.JNI { *; }
 
 # kotlinx.serialization looks up serializers of @Serializable classes reflectively at runtime.
 -keep @kotlinx.serialization.Serializable class * { *; }
