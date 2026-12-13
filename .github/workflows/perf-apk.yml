@@ -77,6 +77,13 @@ jobs:
               },
               {
                 "client_info": {
+                  "mobilesdk_app_id": "1:100000000000:android:1111111111111111111111",
+                  "android_client_info": {"package_name": "com.maginx.agent.debug"}
+                },
+                "api_key": [{"current_key": "AIzaSyDummyDebugKey000000000000000000"}]
+              },
+              {
+                "client_info": {
                   "mobilesdk_app_id": "1:100000000000:android:2222222222222222222222",
                   "android_client_info": {"package_name": "com.maginx.agent.perf"}
                 },
