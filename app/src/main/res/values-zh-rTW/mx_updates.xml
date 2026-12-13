@@ -1,0 +1,18 @@
+<resources>
+    <string name="mx_paused">更新提醒已暫停 · 管理</string>
+    <string name="mx_check">重新檢查</string>
+    <string name="mx_checking">正在檢查已發布的版本…</string>
+    <string name="mx_perf">效能測試版本</string>
+    <string name="mx_debug">偵錯版本</string>
+    <string name="mx_stable">穩定版本</string>
+    <string name="mx_wait">%1$d 秒後重試</string>
+    <string name="mx_no_build">此頻道找不到相符的 APK。</string>
+    <string name="mx_rolling">滾動版 APK · 安裝前請核對</string>
+    <string name="mx_posted">安裝後有新上傳的 APK，查看版本</string>
+    <string name="mx_rate">GitHub 請求已達上限，請稍後重試。</string>
+    <string name="mx_denied">GitHub 拒絕存取此版本。</string>
+    <string name="mx_unavailable">版本資訊暫不可用。</string>
+    <string name="mx_network">無法讀取版本，請檢查網路或重試。</string>
+    <string name="mx_current">沒有更新的相容版本。</string>
+    <string name="mx_build_page">在 GitHub 上查看版本</string>
+</resources>

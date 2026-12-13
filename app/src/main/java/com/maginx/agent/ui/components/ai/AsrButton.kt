@@ -92,8 +92,8 @@ internal fun AsrButton(
     Surface(
         onClick = onClick,
         modifier = Modifier
-            .height(36.dp)
-            .widthIn(min = 36.dp)
+            .height(48.dp)
+            .widthIn(min = 48.dp, max = 144.dp)
             .animateContentSize(animationSpec = MotionScheme.expressive().defaultSpatialSpec()),
         shape = CircleShape,
         tonalElevation = if (isIdle) 0.dp else 2.dp,
@@ -110,7 +110,7 @@ internal fun AsrButton(
             when (display) {
                 AsrDisplayState.Idle -> {
                     Box(
-                        modifier = Modifier.size(36.dp),
+                        modifier = Modifier.size(48.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
@@ -123,7 +123,7 @@ internal fun AsrButton(
 
                 AsrDisplayState.Connecting -> {
                     Box(
-                        modifier = Modifier.size(36.dp),
+                        modifier = Modifier.size(48.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         val infiniteTransition = rememberInfiniteTransition(label = "asr_pulse")

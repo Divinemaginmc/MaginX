@@ -1,5 +1,9 @@
 package com.maginx.agent.utils
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
 import android.app.DownloadManager
 import android.content.Context
 import android.os.Environment
@@ -25,67 +29,91 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import com.maginx.agent.R
 
-private const val API_URL = "https://api.github.com/repos/Divinemaginmc/MaginX/releases/latest/"
-
 class UpdateChecker(
     private val client: OkHttpClient,
     appScope: AppScope,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
+    internal val feed = MaginReleaseFeed.forBuild(BuildConfig.BUILD_TYPE, BuildConfig.IS_PLAY_STORE)
+    private val attempts = MutableStateFlow(0L)
+    @Volatile private var nextAttempt = 0L
 
-    val updateState: StateFlow<UiState<UpdateInfo>> = checkUpdate().stateIn(
+    val updateState: StateFlow<UiState<UpdateInfo>> = attempts.flatMapLatest { checkUpdate() }.stateIn(
         scope = appScope,
         started = SharingStarted.Lazily,
         initialValue = UiState.Loading,
     )
 
-    private fun checkUpdate(): Flow<UiState<UpdateInfo>> = flow {
+    internal fun waitSeconds(): Long =
+        ((nextAttempt - android.os.SystemClock.elapsedRealtime()).coerceAtLeast(0L) + 999L) / 1_000L
+
+    @Synchronized
+    internal fun retry() {
+        if (feed == null || updateState.value is UiState.Loading || waitSeconds() > 0L) return
+        nextAttempt = android.os.SystemClock.elapsedRealtime() + 5_000L
+        attempts.value = attempts.value + 1
+    }
+
+    private fun checkUpdate(): Flow<UiState<UpdateInfo>> = flow<UiState<UpdateInfo>> {
+        val channel = feed
+        if (channel == null) {
+            emit(UiState.Idle)
+            return@flow
+        }
         emit(UiState.Loading)
-        emit(
-            UiState.Success(
-                data = try {
-                    val response = client.newCall(
-                        Request.Builder()
-                            .url(API_URL)
-                            .get()
-                            .addHeader(
-                                "User-Agent",
-                                "MaginX-Agent ${BuildConfig.VERSION_NAME} #${BuildConfig.VERSION_CODE}"
-                            )
-                            .build()
-                    ).await()
-                    if (response.isSuccessful) {
-                        parseGitHubRelease(response.body.string())
-                    } else {
-                        throw Exception("Failed to fetch update info")
+        nextAttempt = android.os.SystemClock.elapsedRealtime() + 5_000L
+        val request = Request.Builder()
+            .url(channel.endpoint)
+            .header("Accept", "application/vnd.github+json")
+            .header("User-Agent", "MaginX/${BuildConfig.VERSION_NAME} (Android)")
+            .build()
+        val call = client.newCall(request)
+        call.timeout().timeout(15L, java.util.concurrent.TimeUnit.SECONDS)
+        val result = call.await().use { response ->
+            when {
+                response.code == 404 -> null
+                !response.isSuccessful -> {
+                    val retry = response.header("Retry-After")
+                    val remaining = response.header("X-RateLimit-Remaining")
+                    val reason = releaseIssue(response.code, remaining, retry)
+                    if (reason == ReleaseIssue.Limited) {
+                        val seconds = releaseWaitSeconds(retry, response.header("X-RateLimit-Reset"), System.currentTimeMillis() / 1000)
+                        nextAttempt = android.os.SystemClock.elapsedRealtime() + seconds * 1000
                     }
-                } catch (e: Exception) {
-                    throw Exception("Failed to fetch update info", e)
+                    throw ReleaseFailure(reason)
                 }
-            )
-        )
-    }.catch {
-        emit(UiState.Error(it))
+                else -> parseReleases(response.body.string(), channel)
+            }
+        }
+        if (result == null) emit(UiState.Idle) else emit(UiState.Success(result))
+    }.catch { failure ->
+        if (failure is kotlinx.coroutines.CancellationException) throw failure
+        emit(UiState.Error(failure))
     }.flowOn(Dispatchers.IO)
 
-    /** 把 GitHub releases/latest 的 JSON 翻译成 [UpdateInfo]。 */
-    private fun parseGitHubRelease(body: String): UpdateInfo {
-        val root = json.parseToJsonElement(body).jsonObject
-        val version = root["tag_name"]?.jsonPrimitive?.content
-            ?: throw Exception("Missing tag_name in release payload")
-        val publishedAt = root["published_at"]?.jsonPrimitive?.content ?: ""
-        val changelog = root["body"]?.jsonPrimitive?.content ?: ""
-        val all = root["assets"]?.jsonArray?.mapNotNull { asset ->
-            val o = asset.jsonObject
-            val name = o["name"]?.jsonPrimitive?.content ?: return@mapNotNull null
-            val url = o["browser_download_url"]?.jsonPrimitive?.content ?: return@mapNotNull null
-            UpdateDownload(name, url, o["size"]?.jsonPrimitive?.content ?: "")
-        } ?: emptyList()
-        // 优先 arm64 APK，其次任意 APK，最后退回全部附件
-        val downloads = all.filter { it.name.endsWith(".apk") && "arm64" in it.name }
-            .ifEmpty { all.filter { it.name.endsWith(".apk") } }
-            .ifEmpty { all }
-        return UpdateInfo(version, publishedAt, changelog, downloads)
+    private fun parseReleases(body: String, channel: MaginReleaseFeed): UpdateInfo? {
+        val data = json.parseToJsonElement(body)
+        val releases = if (channel.rollingTag == null) data.jsonArray.toList() else listOf(data.jsonObject)
+        val abis = android.os.Build.SUPPORTED_ABIS.toList()
+        fun JsonObject.field(key: String) = this[key]?.jsonPrimitive?.contentOrNull
+        return releases.mapNotNull release@{ item ->
+            val obj = item.jsonObject
+            val tag = obj.field("tag_name") ?: throw ReleaseFailure(ReleaseIssue.Unavailable)
+            val version = channel.version(tag, obj.field("draft") != "false", obj.field("prerelease") != "false")
+                ?: return@release null
+            val apks = obj["assets"]?.jsonArray.orEmpty().mapNotNull asset@{ entry ->
+                val a = entry.jsonObject
+                val name = a.field("name") ?: return@asset null
+                val url = a.field("browser_download_url") ?: return@asset null
+                if (a.field("state") != "uploaded" || !channel.accepts(tag, name, url, abis)) return@asset null
+                val bytes = a.field("size")?.toLongOrNull()?.takeIf { it > 0L } ?: return@asset null
+                UpdateDownload(name, url, "${bytes / 1024} KiB") to a.field("created_at")
+            }
+            if (apks.isEmpty()) return@release null
+            val posted = if (channel.rollingTag == null) null else apks.mapNotNull { it.second }.maxOrNull()
+            UpdateInfo(version, posted ?: obj.field("published_at").orEmpty(),
+                obj.field("body").orEmpty(), apks.map { it.first })
+        }.maxByOrNull { Version(it.version) }
     }
 
     fun downloadUpdate(context: Context, download: UpdateDownload) {

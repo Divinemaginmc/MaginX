@@ -1,5 +1,8 @@
 package com.maginx.agent.ui.pages.chat
 
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.text.font.FontWeight
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
@@ -35,7 +38,6 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.ModalBottomSheet
@@ -47,7 +49,6 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.adaptive.currentWindowDpSize
 import androidx.compose.material3.rememberBottomSheetState
@@ -76,7 +77,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.maginx.ui.components.MaginConfirmDialog
 import com.maginx.ui.toast.ToastType
@@ -413,6 +413,7 @@ private fun ChatPageContent(
                     onStartVoiceMode = onStartVoiceMode,
                     voiceState = voiceState,
                     onStopVoiceMode = vm.voiceSession::stop,
+                    onSetupVoice = { navController.navigate(Screen.SettingSpeech) },
                     state = inputState,
                     messageQueue = messageQueue,
                     onRemoveQueuedMessage = vm::removeQueuedMessage,
@@ -601,12 +602,14 @@ private fun AuroraHome(
     onOpenConversation: (Conversation) -> Unit,
 ) {
     val isOffline = !rememberNetworkOnline()
+    val intro = !isOffline && !hasModel && recentConversations.isEmpty()
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.Top,
+        verticalArrangement = if (intro) Arrangement.Center else Arrangement.Top,
+        horizontalAlignment = if (intro) Alignment.CenterHorizontally else Alignment.Start,
     ) {
         if (isOffline) {
             AuroraOfflineBanner()
@@ -637,10 +640,12 @@ private fun AuroraHome(
                 modifier = Modifier.size(72.dp),
             )
         }
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(12.dp))
         Text(
             text = stringResource(R.string.home_title),
             style = MaterialTheme.typography.headlineSmall,
+            textAlign = if (intro) TextAlign.Center else TextAlign.Start,
+            fontWeight = FontWeight.SemiBold,
         )
         Spacer(Modifier.height(6.dp))
         Text(
@@ -649,6 +654,7 @@ private fun AuroraHome(
             } else {
                 stringResource(R.string.home_connect_model_hint)
             },
+            textAlign = if (intro) TextAlign.Center else TextAlign.Start,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -726,13 +732,16 @@ private fun AuroraQuickAction(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(48.dp),
+                .heightIn(min = 48.dp)
+                .padding(horizontal = 8.dp, vertical = 8.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelLarge,
-                maxLines = 1,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -748,7 +757,8 @@ private fun AuroraConnectButton(onClick: () -> Unit) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(52.dp),
+                .heightIn(min = 52.dp)
+                .padding(horizontal = 16.dp, vertical = 10.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(
@@ -953,7 +963,7 @@ private fun TopBar(
     }
 
     val navController = LocalNavController.current
-    TopAppBar(
+    CenterAlignedTopAppBar(
         colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
         navigationIcon = {
             if (!bigScreen) {
@@ -968,10 +978,10 @@ private fun TopBar(
                 ) {
                     Icon(
                         imageVector = HugeIcons.Menu03,
-                        contentDescription = "Messages",
+                        contentDescription = stringResource(R.string.mx_menu),
                         modifier = Modifier
-                            .padding(10.dp)
-                            .size(20.dp),
+                            .padding(12.dp)
+                            .size(24.dp),
                     )
                 }
             }
@@ -983,7 +993,7 @@ private fun TopBar(
                     text = assistant.name.ifBlank { stringResource(R.string.chat_page_new_chat) },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.titleMedium,
                 )
             } else {
                 val editTitleWarning = stringResource(R.string.chat_page_edit_title_warning)
@@ -1002,7 +1012,7 @@ private fun TopBar(
                         Text(
                             text = conversation.title.ifBlank { stringResource(R.string.chat_page_new_chat) },
                             maxLines = 1,
-                            style = MaterialTheme.typography.bodyMedium,
+                            style = MaterialTheme.typography.titleMedium,
                             overflow = TextOverflow.Ellipsis,
                         )
                         if (chatModel != null && provider != null) {
@@ -1010,10 +1020,8 @@ private fun TopBar(
                                 text = "${assistant.name.ifBlank { stringResource(R.string.assistant_page_default_assistant) }} / ${chatModel.displayName} (${provider.name})",
                                 overflow = TextOverflow.Ellipsis,
                                 maxLines = 1,
-                                color = LocalContentColor.current.copy(0.65f),
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontSize = 8.sp,
-                                )
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                style = MaterialTheme.typography.labelMedium
                             )
                         }
                     }
@@ -1089,11 +1097,11 @@ private fun TopActionsMenu(
             modifier = Modifier.padding(end = 8.dp),
         ) {
             Icon(
-                imageVector = HugeIcons.MessageAdd01,
+                imageVector = HugeIcons.MoreVertical,
                 contentDescription = stringResource(R.string.more_options),
                 modifier = Modifier
-                    .padding(10.dp)
-                    .size(20.dp),
+                    .padding(12.dp)
+                    .size(24.dp),
             )
         }
         DropdownMenuPopup(

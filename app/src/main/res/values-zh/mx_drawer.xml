@@ -1,0 +1,8 @@
+<resources>
+    <string name="mx_profile_menu">个人资料与设置：%1$s</string>
+    <string name="mx_edit_profile">编辑个人资料</string>
+    <string name="mx_explore">探索</string>
+    <string name="mx_folders">显示文件夹</string>
+    <string name="mx_close_folders">隐藏文件夹</string>
+    <string name="mx_unfiled">未归类</string>
+</resources>

@@ -1,11 +1,15 @@
 package com.maginx.agent.ui.pages.setting
 
+import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.ui.text.font.FontWeight
+import com.maginx.agent.ui.components.ui.JoinedSettingsGroup
+import com.maginx.agent.ui.components.ui.permission.PermissionManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.widget.Toast
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -18,14 +22,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
@@ -33,11 +34,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -54,7 +53,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.ArrowRight01
 import me.rerere.hugeicons.stroke.AiMagic
-import me.rerere.hugeicons.stroke.Alert01
 import me.rerere.hugeicons.stroke.Bookshelf01
 import me.rerere.hugeicons.stroke.Brain02
 import me.rerere.hugeicons.stroke.Clapping01
@@ -76,15 +74,9 @@ import me.rerere.hugeicons.stroke.WavingHand01
 import com.maginx.agent.R
 import com.maginx.agent.Screen
 import com.maginx.agent.data.datastore.isNotConfigured
-import com.maginx.agent.data.files.FilesManager
 import com.maginx.agent.ui.components.nav.BackButton
 import com.maginx.agent.ui.components.ui.UIAvatar
-import com.maginx.agent.ui.components.ui.CardGroup
-import com.maginx.agent.ui.components.ui.CardGroupIcon
-import com.maginx.agent.ui.components.ui.permission.LocalNetworkPermissionCard
-import com.maginx.agent.ui.components.ui.permission.NotificationPermissionCard
 import com.maginx.agent.ui.components.ui.permission.rememberLocalNetworkPermissionState
-import com.maginx.agent.ui.components.ui.permission.rememberNotificationPermissionState
 import com.maginx.agent.ui.context.LocalNavController
 import com.maginx.agent.ui.theme.CustomColors
 import com.maginx.agent.utils.joinQQGroup
@@ -94,17 +86,42 @@ import com.maginx.agent.utils.writeClipboardText
 import com.maginx.ui.icons.DiscordIcon
 import com.maginx.ui.icons.TencentQQIcon
 import org.koin.androidx.compose.koinViewModel
-import org.koin.compose.koinInject
 
 @Composable
 fun SettingPage(vm: SettingVM = koinViewModel()) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val navController = LocalNavController.current
     val settings by vm.settings.collectAsStateWithLifecycle()
     val launchCount by vm.launchCount.collectAsStateWithLifecycle()
-    val filesManager: FilesManager = koinInject()
+    var editingName by rememberSaveable { mutableStateOf(false) }
     val localNetworkPermission = rememberLocalNetworkPermissionState()
-    val notificationPermission = rememberNotificationPermissionState()
+    if (localNetworkPermission != null) PermissionManager(permissionState = localNetworkPermission)
+    val displayName = settings.displaySetting.userNickname.ifBlank { stringResource(R.string.user_default_name) }
+    if (editingName) {
+        var draft by rememberSaveable { mutableStateOf(settings.displaySetting.userNickname) }
+        AlertDialog(
+            onDismissRequest = { editingName = false },
+            title = { Text(stringResource(R.string.chat_page_edit_nickname)) },
+            text = {
+                OutlinedTextField(
+                    value = draft,
+                    onValueChange = { draft = it },
+                    singleLine = true,
+                    label = { Text(stringResource(R.string.chat_page_nickname_placeholder)) },
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val name = draft.trim()
+                    vm.updateSettings { it.copy(displaySetting = it.displaySetting.copy(userNickname = name)) }
+                    editingName = false
+                }) { Text(stringResource(R.string.chat_page_save)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { editingName = false }) { Text(stringResource(R.string.cancel)) }
+            },
+        )
+    }
 
     if (!settings.init && launchCount > 100 && (launchCount - settings.sponsorAlertDismissedAt) >= 50) {
         AlertDialog(
@@ -134,9 +151,9 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
 
     Scaffold(
         topBar = {
-            LargeFlexibleTopAppBar(
+            CenterAlignedTopAppBar(
                 title = {
-                    Text(text = stringResource(R.string.settings))
+                    Text(text = stringResource(R.string.settings), fontWeight = FontWeight.SemiBold)
                 },
                 navigationIcon = {
                     BackButton()
@@ -147,7 +164,9 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
         },
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = CustomColors.topBarColors.containerColor,
-        bottomBar = { SettingsSearchBar() },
+        bottomBar = {
+            Surface(color = CustomColors.topBarColors.containerColor) { SettingsSearchBar() }
+        },
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -166,85 +185,35 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                 }
             }
 
-            if (localNetworkPermission?.allRequiredPermissionsGranted == false) {
-                item("localNetworkPermission") {
-                    LocalNetworkPermissionCard(permissionState = localNetworkPermission)
-                }
-            }
-
-            if (notificationPermission?.allRequiredPermissionsGranted == false) {
-                item("notificationPermission") {
-                    NotificationPermissionCard(permissionState = notificationPermission)
-                }
-            }
-
-            // 顶部账户卡(对齐目标 app: 头像+Account / 切换 / 蓝色支持行)
+            // This profile is local. The separate Magin ID entry, when installed, owns sign-in.
             item("account") {
-                CardGroup {
+                JoinedSettingsGroup {
                     item(
-                        onClick = { navController.navigate(Screen.SettingAbout) },
+                        onClick = { editingName = true },
                         leadingContent = {
                             UIAvatar(
-                                name = settings.displaySetting.userNickname.ifBlank { stringResource(R.string.user_default_name) },
+                                name = displayName,
                                 value = settings.displaySetting.userAvatar,
-                                onUpdate = {},
+                                onClick = { editingName = true },
                                 modifier = Modifier.size(36.dp),
                             )
                         },
-                        headlineContent = { Text(stringResource(R.string.setting_account)) },
-                        trailingContent = {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            ) {
-                                Text(
-                                    text = settings.displaySetting.userNickname.ifBlank { stringResource(R.string.user_default_name) },
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                SettingChevron()
-                            }
-                        },
+                        headlineContent = { Text(stringResource(R.string.mx_local_profile), fontWeight = FontWeight.Medium) },
+                        supportingContent = { Text(displayName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        trailingContent = { SettingChevron() },
                     )
                     item(
                         onClick = { navController.navigate(Screen.Assistant) },
                         leadingContent = { SettingLeadingIcon(HugeIcons.Refresh01) },
-                        headlineContent = { Text(stringResource(R.string.setting_account_switch)) },
+                        headlineContent = { Text(stringResource(R.string.assistant_page_title)) },
                         trailingContent = { SettingChevron() },
-                    )
-                    item(
-                        onClick = { navController.navigate(Screen.SettingDonate) },
-                        leadingContent = {
-                            Icon(
-                                imageVector = HugeIcons.Sparkles,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp),
-                            )
-                        },
-                        headlineContent = {
-                            Text(
-                                stringResource(R.string.setting_page_donate),
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                        },
-                        trailingContent = {
-                            Icon(
-                                imageVector = HugeIcons.ArrowRight01,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(18.dp),
-                            )
-                        },
                     )
                 }
             }
 
             // 自定义卡(对齐目标 app 的 Customize 行)
             item("customize") {
-                CardGroup {
+                JoinedSettingsGroup {
                     item(
                         onClick = {
                             navController.navigate(Screen.AssistantDetail(id = settings.assistantId.toString()))
@@ -263,7 +232,7 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                 val shareText = stringResource(R.string.setting_page_share_text)
                 val share = stringResource(R.string.setting_page_share)
                 val noShareApp = stringResource(R.string.setting_page_no_share_app)
-                CardGroup {
+                JoinedSettingsGroup {
                     item(
                         onClick = { navController.navigate(Screen.SettingPreferences) },
                         leadingContent = { SettingLeadingIcon(HugeIcons.Settings03) },
@@ -312,6 +281,14 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                         headlineContent = { Text(stringResource(R.string.setting_page_mcp)) },
                         trailingContent = { SettingChevron() },
                     )
+                    if (localNetworkPermission != null && !localNetworkPermission.allRequiredPermissionsGranted) {
+                        item(
+                            onClick = { localNetworkPermission.requestPermissions() },
+                            leadingContent = { SettingLeadingIcon(HugeIcons.ServerStack01) },
+                            headlineContent = { Text(stringResource(R.string.permission_local_network)) },
+                            trailingContent = { SettingChevron() },
+                        )
+                    }
                     item(
                         onClick = { navController.navigate(Screen.SettingWeb) },
                         leadingContent = { SettingLeadingIcon(HugeIcons.ServerStack01) },
@@ -343,6 +320,12 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                         },
                         leadingContent = { SettingLeadingIcon(HugeIcons.Share04) },
                         headlineContent = { Text(stringResource(R.string.setting_page_share)) },
+                        trailingContent = { SettingChevron() },
+                    )
+                    item(
+                        onClick = { navController.navigate(Screen.SettingDonate) },
+                        leadingContent = { SettingLeadingIcon(HugeIcons.Sparkles) },
+                        headlineContent = { Text(stringResource(R.string.setting_page_donate), color = MaterialTheme.colorScheme.primary) },
                         trailingContent = { SettingChevron() },
                     )
                     item(
@@ -393,59 +376,16 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
 
 @Composable
 private fun ProviderConfigWarningCard(onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
-        color = MaterialTheme.colorScheme.errorContainer,
-        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-    ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(56.dp)
-                        .background(MaterialTheme.colorScheme.error, MaterialShapes.Cookie9Sided.toShape()),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = HugeIcons.Alert01,
-                        contentDescription = null,
-                        modifier = Modifier.size(28.dp),
-                        tint = MaterialTheme.colorScheme.onError,
-                    )
-                }
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.setting_page_config_api_title),
-                        style = MaterialTheme.typography.titleMediumEmphasized,
-                    )
-                    Text(
-                        text = stringResource(R.string.setting_page_config_api_desc),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
-            }
-            Button(
-                onClick = onClick,
-                modifier = Modifier.align(Alignment.End),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.error,
-                    contentColor = MaterialTheme.colorScheme.onError,
-                ),
-            ) {
-                Text(stringResource(R.string.setting_page_config))
-            }
-        }
+    JoinedSettingsGroup {
+        item(
+            onClick = onClick,
+            leadingContent = { SettingLeadingIcon(HugeIcons.AiMagic) },
+            headlineContent = {
+                Text(stringResource(R.string.home_connect_model), color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold)
+            },
+            trailingContent = { SettingChevron(MaterialTheme.colorScheme.primary) },
+        )
     }
 }
 
@@ -509,7 +449,7 @@ private fun SettingLeadingIcon(icon: ImageVector) {
         imageVector = icon,
         contentDescription = null,
         tint = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.size(20.dp),
+        modifier = Modifier.size(22.dp),
     )
 }
 
@@ -529,10 +469,10 @@ private fun SettingChevron(
 // 底部 "搜索设置" 胶囊 + 搜索面板(真实搜索, 不是装饰)
 @Composable
 private fun SettingsSearchBar() {
-    var expanded by remember { mutableStateOf(false) }
+    var expanded by rememberSaveable { mutableStateOf(false) }
     Surface(
         onClick = { expanded = true },
-        modifier = Modifier
+        modifier = Modifier.navigationBarsPadding()
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 8.dp),
         shape = RoundedCornerShape(50),
@@ -574,6 +514,9 @@ private fun SettingsSearchSheet(onDismiss: () -> Unit) {
     val navController = LocalNavController.current
     var query by rememberSaveable { mutableStateOf("") }
     val entries = listOf(
+        SettingSearchEntry(stringResource(R.string.home_connect_model), HugeIcons.AiMagic) { navController.navigate(Screen.QuickStart) },
+        SettingSearchEntry(stringResource(R.string.assistant_page_title), HugeIcons.Refresh01) { navController.navigate(Screen.Assistant) },
+        SettingSearchEntry(stringResource(R.string.setting_page_donate), HugeIcons.Sparkles) { navController.navigate(Screen.SettingDonate) },
         SettingSearchEntry(stringResource(R.string.setting_page_preferences), HugeIcons.Settings03) { navController.navigate(Screen.SettingPreferences) },
         SettingSearchEntry(stringResource(R.string.setting_page_preferences_notification), HugeIcons.Notification01) { navController.navigate(Screen.SettingPreferencesNotification) },
         SettingSearchEntry(stringResource(R.string.setting_page_tts_service), HugeIcons.Megaphone01) { navController.navigate(Screen.SettingSpeech) },
@@ -604,7 +547,12 @@ private fun SettingsSearchSheet(onDismiss: () -> Unit) {
                 placeholder = { Text(stringResource(R.string.setting_search_settings)) },
                 leadingIcon = { Icon(HugeIcons.Search01, null) },
             )
+            if (filtered.isEmpty()) {
+                Text(stringResource(R.string.mx_empty_search), modifier = Modifier.padding(16.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             LazyColumn(
+                modifier = Modifier.imePadding(),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 items(filtered) { entry ->

@@ -1,5 +1,6 @@
 package com.maginx.agent.ui.components.ui
 
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.LocalIndication
@@ -275,7 +276,9 @@ private fun CardGroupListItem(
     item: CardGroupItem,
     count: Int,
     index: Int,
+    joined: Boolean = false,
 ) {
+    val inside = if (joined) 2.dp else CardGroupInnerCorner
     val isFirst = index == 0
     val isLast = index == count - 1
 
@@ -283,11 +286,11 @@ private fun CardGroupListItem(
     val isPressed by interactionSource.collectIsPressedAsState()
 
     val topCorner by animateDpAsState(
-        targetValue = if (isPressed || count == 1 || isFirst) CardGroupCorner else CardGroupInnerCorner,
+        targetValue = if (isPressed || count == 1 || isFirst) CardGroupCorner else inside,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
     )
     val bottomCorner by animateDpAsState(
-        targetValue = if (isPressed || count == 1 || isLast) CardGroupCorner else CardGroupInnerCorner,
+        targetValue = if (isPressed || count == 1 || isLast) CardGroupCorner else inside,
         animationSpec = MaterialTheme.motionScheme.fastSpatialSpec(),
     )
 
@@ -318,6 +321,29 @@ private fun CardGroupListItem(
         trailingContent = item.trailingContent,
         colors = item.colors ?: CustomColors.listItemColors,
     )
+}
+
+// The settings overview uses hairlines; all other existing CardGroups keep their spacing.
+@Composable
+internal fun JoinedSettingsGroup(content: CardGroupScope.() -> Unit) {
+    val group = CardGroupScopeImpl()
+    group.content()
+    Column {
+        val count = group.items.size
+        group.items.fastForEachIndexed { index, item ->
+            if (index > 0) {
+                HorizontalDivider(
+                    thickness = 1.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f),
+                )
+            }
+            if (item.formContent == null) {
+                CardGroupListItem(item, count, index, joined = true)
+            } else {
+                CardGroupFormItem(item, item.formContent, count, index)
+            }
+        }
+    }
 }
 
 @Composable

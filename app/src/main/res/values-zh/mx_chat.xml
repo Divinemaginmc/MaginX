@@ -1,0 +1,6 @@
+<resources>
+    <string name="mx_menu">打开导航</string>
+    <string name="mx_voice_setup">设置语音输入</string>
+    <string name="mx_fullscreen">全屏编辑</string>
+    <string name="mx_prompts">快捷消息</string>
+</resources>

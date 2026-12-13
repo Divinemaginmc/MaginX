@@ -116,6 +116,20 @@ fun SettingPreferencesNotificationPage(vm: SettingVM = koinViewModel()) {
             contentPadding = contentPadding + PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+            // Only ask in response to an explicit action on the notification screen.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !permissionState.allPermissionsGranted) {
+                item("enable-notifications") {
+                    CardGroup {
+                        item(
+                            onClick = { permissionState.requestPermissions() },
+                            headlineContent = {
+                                Text(stringResource(R.string.mx_allow_notifications), color = MaterialTheme.colorScheme.primary)
+                            },
+                            supportingContent = { Text(stringResource(R.string.permission_notification_card_desc)) },
+                        )
+                    }
+                }
+            }
             // Play 版由商店负责更新，不提供更新提醒
             if (!BuildConfig.IS_PLAY_STORE) {
                 item {

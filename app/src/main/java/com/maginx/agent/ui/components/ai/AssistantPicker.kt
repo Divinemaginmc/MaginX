@@ -73,17 +73,14 @@ fun AssistantPicker(
             ) {
                 Text(
                     text = state.currentAssistant.name.ifEmpty { defaultAssistantName },
+                    modifier = Modifier.weight(1f),
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.bodyMedium,
                 )
-
-                Spacer(Modifier.weight(1f))
-
-                UIAvatar(
-                    name = state.currentAssistant.name.ifEmpty { defaultAssistantName },
-                    value = state.currentAssistant.avatar,
-                    onClick = onClickSetting
-                )
+                IconButton(onClick = onClickSetting) {
+                    Icon(HugeIcons.Edit03, stringResource(R.string.setting_customize), Modifier.size(20.dp))
+                }
             }
         },
         onClick = {

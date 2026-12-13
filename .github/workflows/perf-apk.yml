@@ -87,6 +87,9 @@ jobs:
           }
           JSON
 
+      - name: Run Android unit tests
+        run: ./gradlew --no-daemon :app:testGithubDebugUnitTest
+
       - name: Assemble optimized ARM64 performance APK
         run: ./gradlew --no-daemon assembleGithubPerf
 

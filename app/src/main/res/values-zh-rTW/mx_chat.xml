@@ -1,0 +1,6 @@
+<resources>
+    <string name="mx_menu">開啟導覽</string>
+    <string name="mx_voice_setup">設定語音輸入</string>
+    <string name="mx_fullscreen">全螢幕編輯</string>
+    <string name="mx_prompts">快速訊息</string>
+</resources>

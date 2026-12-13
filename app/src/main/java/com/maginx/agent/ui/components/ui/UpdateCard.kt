@@ -43,7 +43,6 @@ import com.maginx.agent.ui.hooks.useThrottle
 import com.maginx.agent.ui.pages.chat.ChatVM
 import com.maginx.agent.utils.UpdateDownload
 import com.maginx.agent.utils.Version
-import com.maginx.agent.utils.onError
 import com.maginx.agent.utils.onSuccess
 import com.maginx.agent.utils.toLocalDateTime
 import kotlin.time.ExperimentalTime
@@ -56,30 +55,15 @@ fun UpdateCard(vm: ChatVM) {
     val state by vm.updateState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val toaster = LocalToaster.current
-    state.onError {
-        Card {
-            Column(
-                modifier = Modifier
-                    .padding(8.dp)
-                    .fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.update_card_check_failed),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.error
-                )
-                Text(
-                    text = it.message ?: stringResource(R.string.update_card_unknown_error),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error
-                )
-            }
-        }
-    }
+    // Background failures belong in About, not above the conversation list.
     state.onSuccess { info ->
-        var showDetail by remember { mutableStateOf(false) }
-        var dismissed by remember { mutableStateOf(false) }
+        val channel = vm.updateChecker.feed ?: return@onSuccess
+        if (channel.rollingTag != null) {
+            RollingBuildNotice(info, channel)
+            return@onSuccess
+        }
+        var showDetail by remember(info.version) { mutableStateOf(false) }
+        var dismissed by remember(info.version) { mutableStateOf(false) }
         val current = remember { Version(BuildConfig.VERSION_NAME) }
         val latest = remember(info) { Version(info.version) }
         if (latest > current && !dismissed) {
@@ -113,11 +97,6 @@ fun UpdateCard(vm: ChatVM) {
                             )
                         }
                     }
-                    MarkdownBlock(
-                        content = info.changelog,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.heightIn(max = 200.dp)
-                    )
                 }
             }
         }
@@ -144,7 +123,9 @@ fun UpdateCard(vm: ChatVM) {
                         color = MaterialTheme.colorScheme.primary
                     )
                     Text(
-                        text = Instant.parse(info.publishedAt).toJavaInstant().toLocalDateTime(),
+                        text = remember(info.publishedAt) {
+                            runCatching { Instant.parse(info.publishedAt).toJavaInstant().toLocalDateTime() }.getOrNull().orEmpty()
+                        },
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.primary
                     )

@@ -166,7 +166,7 @@ fun SettingAboutPage() {
                         )
 
                         Text(
-                            text = "MaginX-Agent",
+                            text = "MaginX",
                             style = MaterialTheme.typography.headlineLargeEmphasized.copy(
                                 fontWeight = FontWeight.Black,
                             ),
@@ -199,6 +199,10 @@ fun SettingAboutPage() {
                     }
                 }
 
+                if (!BuildConfig.IS_PLAY_STORE) {
+                    item("maginx-releases") { com.maginx.agent.ui.components.ui.MaginUpdateStatus() }
+                }
+
                 item {
                     val containerColor = MaterialTheme.colorScheme.tertiaryContainer
                     val contentColor = MaterialTheme.colorScheme.onTertiaryContainer
@@ -227,4 +231,3 @@ fun SettingAboutPage() {
         }
     }
 }
-
