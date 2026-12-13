@@ -107,13 +107,10 @@ jobs:
           from pathlib import Path
           import os
           all_lines = Path("unit-tests.log").read_text(errors="replace").splitlines()
-          markers = ("FAILURE:", "What went wrong:", "Execution failed for task", "Could not resolve", "Compilation error", "error:", "AssertionError", "There were failing tests", "No tests found")
-          indices = [i for i, line in enumerate(all_lines) if any(marker in line for marker in markers)]
-          if indices:
-              selected = sorted({j for i in indices[:8] for j in range(max(0, i - 2), min(len(all_lines), i + 8))})
-              lines = [all_lines[i] for i in selected]
-          else:
-              lines = all_lines[-80:]
+          import re
+          pattern = re.compile(r"FAILURE:|What went wrong:|Execution failed for task|Could not resolve|Compilation error|error:|AssertionError|There were failing tests|No tests found|Caused by:|Exception|OutOfMemory|No space left|process.*finished with non-zero|BUILD FAILED", re.IGNORECASE)
+          matched = [line.strip()[:700] for line in all_lines if pattern.search(line)]
+          lines = matched[-18:] or [line[:700] for line in all_lines[-30:]]
           text = "\\n".join(lines)[-5000:]
           text = text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A").replace("::", "%3A%3A")
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
