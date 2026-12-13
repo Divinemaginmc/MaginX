@@ -88,7 +88,16 @@ jobs:
           JSON
 
       - name: Run Android unit tests
-        run: ./gradlew --no-daemon :app:testGithubDebugUnitTest
+        run: |
+          set -o pipefail
+          ./gradlew --no-daemon :app:testGithubDebugUnitTest --stacktrace 2>&1 | tee unit-tests.log
+
+      - name: Surface unit-test failure details
+        if: failure()
+        run: |
+          if [ -f unit-tests.log ]; then
+            grep -E '(^e: |error: |> Task .*FAILED|AssertionError|expected:|There were failing tests|Failed to execute|No tests found|Caused by:)' unit-tests.log | tail -n 30 || true
+          fi
 
       - name: Assemble optimized ARM64 performance APK
         run: ./gradlew --no-daemon assembleGithubPerf
