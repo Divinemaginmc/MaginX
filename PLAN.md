@@ -130,8 +130,8 @@ keeping functionality/user-data/Android architecture. Phases (2-ish at a time, e
   Assistant text now gets a restrained fade/short-rise on first composition only (stream updates reuse
   that composition; no whole-size animation). Existing scroll-follow logic follows only when already
   at bottom and yields when a user message is anchored. Existing action controls remain wired; visual
-  styling audit is still open. Build validation is blocked: no Java/JAVA_HOME is installed (`./gradlew
-  :app:compileGithubDebugKotlin --no-daemon` exits before Gradle starts).
+  styling audit is still open. Local validation is blocked because this sandbox has no Java/JAVA_HOME;
+  GitHub Actions validated commit a5c3bf9 in Debug APK run 49055784358 (build job succeeded).
 - **Phase D — polish**: remaining 02/06 specifics, brand/ docs updated to AURORA X (old Spark X
   SVGs/build_icons.py now obsolete; launcher uses vectors).
 
