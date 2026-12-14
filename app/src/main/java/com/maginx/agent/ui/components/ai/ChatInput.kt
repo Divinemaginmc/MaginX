@@ -212,7 +212,7 @@ fun ChatInput(
     }
 
     // 底部渐变遮罩：从输入区顶部一直过渡到屏幕底部（键盘弹出时到键盘上沿），避免消息透到系统导航栏
-    val expanded = editorFocused || state.textContent.text.isNotEmpty() ||
+    val expanded = state.textContent.text.isNotEmpty() ||
         state.messageContent.isNotEmpty() || state.isEditing() || runningBackgroundTasks > 0 ||
         loading || voiceState.phase != VoicePhase.Off || asrState.isRecording ||
         asrState.status == ASRStatus.Connecting || asrState.status == ASRStatus.Stopping
@@ -309,9 +309,7 @@ fun ChatInput(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        if (!expanded) {
-                            addButton()
-                        }
+                        addButton()
                         Box(Modifier.weight(1f)) {
                             TextInputRow(
                                 state = state,
@@ -336,7 +334,7 @@ fun ChatInput(
                             ) {
                                 VoiceShortcut(onStartVoiceMode)
                             } else {
-                                Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                                Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
                                     ModelSelectorButton(state = modelListState, onlyIcon = true, modifier = Modifier)
                                 }
                             }
@@ -384,9 +382,13 @@ fun ChatInput(
                                     )
                                 }
                             }
-                            addButton()
                             if (!voiceState.isActive && (asrState.isAvailable || asrState.isRecording)) {
                                 AsrButton(state = asrState, onClick = toggleDictation)
+                            }
+                            if (!voiceState.isActive && onStartVoiceMode != null && chatModel != null && asrState.isAvailable &&
+                                settings.getSelectedASRProvider()?.supportsServerVadVoiceMode == true
+                            ) {
+                                VoiceShortcut(onStartVoiceMode)
                             }
                             if (!asrState.isRecording) {
                                 SendButton(
@@ -419,7 +421,7 @@ fun ChatInput(
 @Composable
 private fun VoiceShortcut(onClick: () -> Unit) {
     val label = stringResource(R.string.chat_page_voice_title)
-    IconButton(onClick = onClick, modifier = Modifier.size(48.dp).semantics { contentDescription = label }) {
+    IconButton(onClick = onClick, modifier = Modifier.size(44.dp).semantics { contentDescription = label }) {
         Row(
             modifier = Modifier.size(40.dp).background(MaterialTheme.colorScheme.primary, CircleShape),
             horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterHorizontally),
@@ -508,7 +510,7 @@ private fun ActionIconButton(
 ) {
     Surface(
         onClick = onClick,
-        modifier = Modifier.size(48.dp),
+        modifier = Modifier.size(44.dp),
         shape = CircleShape,
         tonalElevation = 0.dp,
         color = Color.Transparent,

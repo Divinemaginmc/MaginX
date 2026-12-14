@@ -79,7 +79,7 @@ fun AssistantDetailPage(id: String) {
     val listState = rememberLazyListState()
     // 头部滚出屏幕后，名字改在顶栏里显示
     val showTitle by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
-    val name = assistant.name.ifBlank { stringResource(R.string.assistant_page_default_assistant) }
+    val name = stringResource(R.string.mx_brand_name)
 
     Scaffold(
         topBar = {

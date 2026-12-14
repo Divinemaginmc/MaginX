@@ -92,16 +92,13 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val navController = LocalNavController.current
     val settings by vm.settings.collectAsStateWithLifecycle()
-    val launchCount by vm.launchCount.collectAsStateWithLifecycle()
-    var editingName by rememberSaveable { mutableStateOf(false) }
-    val localNetworkPermission = rememberLocalNetworkPermissionState()
-    if (localNetworkPermission != null) PermissionManager(permissionState = localNetworkPermission)
-    val displayName = settings.displaySetting.userNickname.ifBlank { stringResource(R.string.user_default_name) }
-    if (editingName) {
+    var editingAccountName by rememberSaveable { mutableStateOf(false) }
+    val accountName = settings.displaySetting.userNickname.ifBlank { stringResource(R.string.user_default_name) }
+    if (editingAccountName) {
         var draft by rememberSaveable { mutableStateOf(settings.displaySetting.userNickname) }
         AlertDialog(
-            onDismissRequest = { editingName = false },
-            title = { Text(stringResource(R.string.chat_page_edit_nickname)) },
+            onDismissRequest = { editingAccountName = false },
+            title = { Text(stringResource(R.string.mx_account_profile_title)) },
             text = {
                 OutlinedTextField(
                     value = draft,
@@ -114,41 +111,16 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                 TextButton(onClick = {
                     val name = draft.trim()
                     vm.updateSettings { it.copy(displaySetting = it.displaySetting.copy(userNickname = name)) }
-                    editingName = false
+                    editingAccountName = false
                 }) { Text(stringResource(R.string.chat_page_save)) }
             },
             dismissButton = {
-                TextButton(onClick = { editingName = false }) { Text(stringResource(R.string.cancel)) }
+                TextButton(onClick = { editingAccountName = false }) { Text(stringResource(R.string.cancel)) }
             },
         )
     }
-
-    if (!settings.init && launchCount > 100 && (launchCount - settings.sponsorAlertDismissedAt) >= 50) {
-        AlertDialog(
-            onDismissRequest = {
-                vm.updateSettings { it.copy(sponsorAlertDismissedAt = launchCount) }
-            },
-            icon = { Icon(HugeIcons.WavingHand01, null) },
-            title = { Text(stringResource(R.string.setting_page_sponsor_alert_title)) },
-            text = { Text(stringResource(R.string.setting_page_sponsor_alert_desc)) },
-            confirmButton = {
-                Button(onClick = {
-                    vm.updateSettings { it.copy(sponsorAlertDismissedAt = launchCount) }
-                    navController.navigate(Screen.SettingDonate)
-                }) {
-                    Text(stringResource(R.string.setting_page_sponsor_alert_confirm))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = {
-                    vm.updateSettings { it.copy(sponsorAlertDismissedAt = launchCount) }
-                }) {
-                    Text(stringResource(R.string.setting_page_sponsor_alert_dismiss))
-                }
-            },
-        )
-    }
-
+    val localNetworkPermission = rememberLocalNetworkPermissionState()
+    if (localNetworkPermission != null) PermissionManager(permissionState = localNetworkPermission)
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
@@ -177,36 +149,35 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                 com.maginx.agent.maginid.MaginAccountEntry()
             }
 
-            if (settings.isNotConfigured()) {
-                item {
-                    ProviderConfigWarningCard(
-                        onClick = { navController.navigate(Screen.QuickStart) }
+            item("account-profile") {
+                JoinedSettingsGroup {
+                    item(
+                        onClick = { editingAccountName = true },
+                        leadingContent = {
+                            UIAvatar(
+                                name = accountName,
+                                value = settings.displaySetting.userAvatar,
+                                onClick = { editingAccountName = true },
+                                modifier = Modifier.size(36.dp),
+                            )
+                        },
+                        headlineContent = { Text(stringResource(R.string.mx_account_profile_title)) },
+                        supportingContent = {
+                            Text(
+                                text = stringResource(R.string.mx_account_profile_desc, accountName),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        },
+                        trailingContent = { SettingChevron() },
                     )
                 }
             }
 
-            // This profile is local. The separate Magin ID entry, when installed, owns sign-in.
-            item("account") {
-                JoinedSettingsGroup {
-                    item(
-                        onClick = { editingName = true },
-                        leadingContent = {
-                            UIAvatar(
-                                name = displayName,
-                                value = settings.displaySetting.userAvatar,
-                                onClick = { editingName = true },
-                                modifier = Modifier.size(36.dp),
-                            )
-                        },
-                        headlineContent = { Text(stringResource(R.string.mx_local_profile), fontWeight = FontWeight.Medium) },
-                        supportingContent = { Text(displayName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        trailingContent = { SettingChevron() },
-                    )
-                    item(
-                        onClick = { navController.navigate(Screen.Assistant) },
-                        leadingContent = { SettingLeadingIcon(HugeIcons.Refresh01) },
-                        headlineContent = { Text(stringResource(R.string.assistant_page_title)) },
-                        trailingContent = { SettingChevron() },
+            if (settings.isNotConfigured()) {
+                item {
+                    ProviderConfigWarningCard(
+                        onClick = { navController.navigate(Screen.QuickStart) }
                     )
                 }
             }
@@ -275,12 +246,6 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                         headlineContent = { Text(stringResource(R.string.setting_page_search_service)) },
                         trailingContent = { SettingChevron() },
                     )
-                    item(
-                        onClick = { navController.navigate(Screen.SettingMcp) },
-                        leadingContent = { SettingLeadingIcon(HugeIcons.McpServer) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_mcp)) },
-                        trailingContent = { SettingChevron() },
-                    )
                     if (localNetworkPermission != null && !localNetworkPermission.allRequiredPermissionsGranted) {
                         item(
                             onClick = { localNetworkPermission.requestPermissions() },
@@ -320,12 +285,6 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                         },
                         leadingContent = { SettingLeadingIcon(HugeIcons.Share04) },
                         headlineContent = { Text(stringResource(R.string.setting_page_share)) },
-                        trailingContent = { SettingChevron() },
-                    )
-                    item(
-                        onClick = { navController.navigate(Screen.SettingDonate) },
-                        leadingContent = { SettingLeadingIcon(HugeIcons.Sparkles) },
-                        headlineContent = { Text(stringResource(R.string.setting_page_donate), color = MaterialTheme.colorScheme.primary) },
                         trailingContent = { SettingChevron() },
                     )
                     item(
@@ -515,8 +474,6 @@ private fun SettingsSearchSheet(onDismiss: () -> Unit) {
     var query by rememberSaveable { mutableStateOf("") }
     val entries = listOf(
         SettingSearchEntry(stringResource(R.string.home_connect_model), HugeIcons.AiMagic) { navController.navigate(Screen.QuickStart) },
-        SettingSearchEntry(stringResource(R.string.assistant_page_title), HugeIcons.Refresh01) { navController.navigate(Screen.Assistant) },
-        SettingSearchEntry(stringResource(R.string.setting_page_donate), HugeIcons.Sparkles) { navController.navigate(Screen.SettingDonate) },
         SettingSearchEntry(stringResource(R.string.setting_page_preferences), HugeIcons.Settings03) { navController.navigate(Screen.SettingPreferences) },
         SettingSearchEntry(stringResource(R.string.setting_page_preferences_notification), HugeIcons.Notification01) { navController.navigate(Screen.SettingPreferencesNotification) },
         SettingSearchEntry(stringResource(R.string.setting_page_tts_service), HugeIcons.Megaphone01) { navController.navigate(Screen.SettingSpeech) },
@@ -524,7 +481,6 @@ private fun SettingsSearchSheet(onDismiss: () -> Unit) {
         SettingSearchEntry(stringResource(R.string.setting_page_providers), HugeIcons.Brain02) { navController.navigate(Screen.SettingProvider) },
         SettingSearchEntry(stringResource(R.string.setting_page_media), HugeIcons.Image02) { navController.navigate(Screen.SettingMedia) },
         SettingSearchEntry(stringResource(R.string.setting_page_search_service), HugeIcons.GlobalSearch) { navController.navigate(Screen.SettingSearch) },
-        SettingSearchEntry(stringResource(R.string.setting_page_mcp), HugeIcons.McpServer) { navController.navigate(Screen.SettingMcp) },
         SettingSearchEntry(stringResource(R.string.setting_page_web_server), HugeIcons.ServerStack01) { navController.navigate(Screen.SettingWeb) },
         SettingSearchEntry(stringResource(R.string.setting_page_data_backup), HugeIcons.Database02) { navController.navigate(Screen.Backup) },
         SettingSearchEntry(stringResource(R.string.setting_page_request_logs), HugeIcons.Bookshelf01) { navController.navigate(Screen.Log) },

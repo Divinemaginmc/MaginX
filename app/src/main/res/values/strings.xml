@@ -7,7 +7,7 @@
   <string name="about_page_version">Version</string>
   <string name="about_page_website">Website</string>
   <string name="add">Add</string>
-  <string name="app_name">Magin X</string>
+  <string name="app_name">MaginX</string>
   <string name="asr_button_content_description">Speech Recognition</string>
   <string name="asr_button_stop">Stop</string>
   <string name="assistant_detail_basic_desc">Configure name, avatar, model, and parameters</string>
@@ -230,7 +230,7 @@
   <string name="cancel_edit">Cancel Edit</string>
   <string name="chain_of_thought_collapse">Collapse</string>
   <string name="chain_of_thought_show_more_steps">Show %d more steps</string>
-  <string name="chat_input_placeholder">Chat with AI</string>
+  <string name="chat_input_placeholder">Ask MaginX</string>
   <string name="chat_input_unsupported_file_type">Unsupported file type: %s</string>
   <string name="chat_input_file_read_failed">Failed to read file: %s</string>
   <string name="chat_message_add_favorite">Add Favorite</string>
@@ -289,7 +289,7 @@
   <string name="chat_page_menu_image_generation">Image Generation</string>
   <string name="chat_page_message_count">%d messages</string>
   <string name="chat_page_move_to_assistant">Move to Assistant</string>
-  <string name="chat_page_new_chat">New Chat</string>
+  <string name="chat_page_new_chat">Chat</string>
   <string name="drawer_chat">Chat</string>
   <string name="drawer_see_all">See all…</string>
   <string name="chat_page_new_message">New message</string>
@@ -820,7 +820,7 @@
   <string name="setting_search_settings">Search settings</string>
   <string name="setting_page_about_desc">About this app</string>
   <string name="setting_page_assistant">Assistant</string>
-  <string name="setting_page_assistant_desc">Set up personalized assistants (agents)</string>
+  <string name="setting_page_assistant_desc">Personality, memory, tools, and MaginX behavior</string>
   <string name="setting_page_built_in_tools">Built-in Tools</string>
   <string name="setting_page_built_in_tools_desc">Select built-in tools supported by the model. These tools are directly provided by the API without requiring app support. Currently, this feature is only supported by the official Gemini API.</string>
   <string name="setting_page_built_in_tools_image_generation">Image Generation</string>
@@ -1138,7 +1138,7 @@
   <string name="theme_name_autumn">Autumn Yellow</string>
   <string name="theme_name_black">Neutral Black</string>
   <string name="theme_name_claude">Claude</string>
-  <string name="theme_name_maginx">Aurora Titanium</string>
+  <string name="theme_name_maginx">MaginX Blue</string>
   <string name="theme_name_minimal">Minimal White</string>
   <string name="theme_name_ocean">Ocean Blue</string>
   <string name="theme_name_sakura">Sakura Pink</string>

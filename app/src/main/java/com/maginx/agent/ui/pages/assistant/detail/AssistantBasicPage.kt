@@ -142,14 +142,8 @@ internal fun AssistantBasicContent(
         ) {
             UIAvatar(
                 value = assistant.avatar,
-                name = assistant.name.ifBlank { stringResource(R.string.assistant_page_default_assistant) },
-                onUpdate = { avatar ->
-                    onUpdate(
-                        assistant.copy(
-                            avatar = avatar
-                        )
-                    )
-                },
+                name = stringResource(R.string.mx_brand_name),
+                onUpdate = null,
                 modifier = Modifier
                     .size(104.dp)
                     .heroAnimation("assistant_${assistant.id}")
@@ -157,22 +151,6 @@ internal fun AssistantBasicContent(
         }
 
         CardGroup {
-            formItem(
-                headlineContent = { Text(stringResource(R.string.assistant_page_name)) },
-            ) {
-                OutlinedTextField(
-                    value = assistant.name,
-                    onValueChange = {
-                        onUpdate(
-                            assistant.copy(
-                                name = it
-                            )
-                        )
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                )
-            }
             formItem(
                 headlineContent = { Text(stringResource(R.string.assistant_page_tags)) },
             ) {

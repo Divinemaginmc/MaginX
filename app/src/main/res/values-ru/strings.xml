@@ -7,7 +7,7 @@
   <string name="about_page_version">Версия</string>
   <string name="about_page_website">Веб-сайт</string>
   <string name="add">Добавить</string>
-  <string name="app_name">MaginX-Agent</string>
+  <string name="app_name">MaginX</string>
   <string name="asr_button_content_description">Распознавание речи</string>
   <string name="asr_button_stop">Стоп</string>
   <string name="assistant_detail_basic_desc">Настройте имя, аватар, модель и параметры</string>
@@ -277,7 +277,7 @@
   <string name="chat_page_menu_image_generation">Генерация изображений</string>
   <string name="chat_page_message_count">%d сообщений</string>
   <string name="chat_page_move_to_assistant">Перейти к ассистенту</string>
-  <string name="chat_page_new_chat">Новый чат</string>
+  <string name="chat_page_new_chat">Чат</string>
   <string name="chat_page_new_message">Новое сообщение</string>
   <string name="chat_page_nickname_placeholder">Введите никнейм</string>
   <string name="chat_page_no_conversations">Нет бесед</string>
@@ -739,7 +739,7 @@
   <string name="setting_page_about">О приложении</string>
   <string name="setting_page_about_desc">Об этом приложении</string>
   <string name="setting_page_assistant">Ассистент</string>
-  <string name="setting_page_assistant_desc">Настроить персонализированных ассистентов (агентов)</string>
+  <string name="setting_page_assistant_desc">Настроить личность, память и инструменты MaginX</string>
   <string name="setting_page_built_in_tools">Встроенные инструменты</string>
   <string name="setting_page_built_in_tools_desc">Выберите встроенные инструменты, поддерживаемые моделью. Эти инструменты предоставляются напрямую API и не требуют поддержки со стороны приложения. В настоящее время эта функция поддерживается только официальным API Gemini.</string>
   <string name="setting_page_built_in_tools_image_generation">Генерация изображений</string>

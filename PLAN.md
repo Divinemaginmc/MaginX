@@ -92,10 +92,10 @@ Goal: original product identity (NOT a RikkaHub reskin). Full visual + interacti
 keeping functionality/user-data/Android architecture. Phases (2-ish at a time, each green):
 
 - **Phase A — Design foundation** (dfec669, pending green):
-  - Color system (AURORA TITANIUM) in presets/MaginXTheme.kt (default preset, id "maginx"):
-    dark bg #090D12 / surface #161E28 / raised #202B36 / primary mint #72E5D0 (dark fg on it) /
-    glacier blue #79AEFF / titanium #DBE9F3; light porcelain bg #F8FAFC / surface #FFFFFF /
-    primary teal #006C62 / border #DFE8EC. Full M3 role set + surfaceContainer ramp.
+  - Color system (MaginX Blue) in presets/MaginXTheme.kt (default preset, id "maginx"):
+    dark bg #090D12 / surface #161E28 / raised #202B36 / primary glacier blue #8AB4FF /
+    cyan-blue secondary #7DCFFF; light porcelain bg #F8FAFC / surface #FFFFFF /
+    primary blue #2457D6 / secondary #286795 / border #DFE8EC. Full M3 role set + surfaceContainer ramp.
   - Typography (Type.kt): bundled **Manrope** (OFL variable) UI font + JetBrains Mono code;
     re-tuned all M3 roles to the scale (hero 32-38 / page 24-28 / section 18-21 / body 16 /
     supporting 13-14 / code 14-15); semantic aliases AuroraHero/PageTitle/Section/Body/
@@ -105,7 +105,7 @@ keeping functionality/user-data/Android architecture. Phases (2-ish at a time, e
     ic_aurex (colored), ic_aurex_monochrome (themed), ic_aurex_background, ic_aurex_diamond
     (reusable). Rewired adaptive launcher icon (mipmap-anydpi-v26) to the vectors; splash via
     native windowSplashScreen* (values[-night][-v31]/themes.xml) + windowBackground. app_name
-    -> "Magin X"; theme name -> "Aurora Titanium". Premium 3D hero + wordmark in brand/.
+    -> "MaginX"; theme name -> "MaginX Blue". Premium 3D hero + wordmark in brand/.
   - Fonts: added res/font/manrope.ttf (fetched from google/fonts, OFL).
 - **Phase B — Home (05)** ✅ DONE & GREEN (49a7e8e -> 0248100 -> 32f39f4; CI 49032118239; rolling
   debug-apk republished). Replaced centered WelcomeCard with `AuroraHome` (ChatPage.kt): editorial,

@@ -17,7 +17,7 @@
   <string name="about_page_version">Version</string>
   <string name="about_page_website">Website</string>
   <string name="add">Hinzufügen</string>
-  <string name="app_name">MaginX-Agent</string>
+  <string name="app_name">MaginX</string>
   <string name="asr_button_content_description">Spracherkennung</string>
   <string name="asr_button_stop">Stopp</string>
   <string name="assistant_page_image_url">Bild-URL</string>
@@ -240,7 +240,7 @@
   <string name="assistant_page_add_header">Header hinzufügen</string>
   <string name="assistant_page_allow_conversation_system_prompt">Systemprompt pro Konversation</string>
   <string name="assistant_page_allow_conversation_system_prompt_desc">Erlaube jeder Konversation, den Systemprompt des Assistenten zu überschreiben</string>
-  <string name="chat_page_new_chat">Neuer Chat</string>
+  <string name="chat_page_new_chat">Chat</string>
   <string name="chat_page_new_message">Neue Nachricht</string>
   <string name="chat_page_nickname_placeholder">Bitte gib einen Spitznamen ein</string>
   <string name="chat_page_no_conversations">Keine Unterhaltungen</string>
@@ -784,7 +784,7 @@
   <string name="setting_page_about">Über</string>
   <string name="setting_page_about_desc">Über diese App</string>
   <string name="setting_page_assistant">Assistent</string>
-  <string name="setting_page_assistant_desc">Personalisiere Assistenten (Agenten)</string>
+  <string name="setting_page_assistant_desc">Persönlichkeit, Gedächtnis und Werkzeuge von MaginX</string>
   <string name="setting_page_built_in_tools">Integrierte Tools</string>
   <string name="setting_page_built_in_tools_desc">Wähle integrierte Tools aus, die vom Modell unterstützt werden. Diese Tools werden direkt von der API bereitgestellt und erfordern keine App-Unterstützung. Derzeit wird diese Funktion nur von der offiziellen Gemini API unterstützt.</string>
   <string name="setting_page_built_in_tools_image_generation">Bildgenerierung</string>

@@ -80,7 +80,6 @@ import com.maginx.agent.ui.hooks.readBooleanPreference
 import com.maginx.agent.ui.hooks.readStringPreference
 import com.maginx.agent.ui.hooks.rememberCustomAsrState
 import com.maginx.agent.ui.hooks.rememberCustomTtsState
-import com.maginx.agent.ui.pages.assistant.AssistantPage
 import com.maginx.agent.ui.pages.assistant.detail.AssistantBasicPage
 import com.maginx.agent.ui.pages.assistant.detail.AssistantDetailPage
 import com.maginx.agent.ui.pages.assistant.detail.AssistantExtensionsPage
@@ -92,6 +91,8 @@ import com.maginx.agent.ui.pages.assistant.detail.AssistantRequestPage
 import com.maginx.agent.ui.pages.backup.BackupPage
 import com.maginx.agent.ui.pages.chat.ChatPage
 import com.maginx.agent.ui.pages.debug.DebugPage
+import com.maginx.agent.ui.pages.explore.ExplorePage
+import com.maginx.agent.ui.pages.library.LibraryPage
 import com.maginx.agent.ui.pages.extensions.ExtensionsPage
 import com.maginx.agent.ui.pages.extensions.PromptPage
 import com.maginx.agent.ui.pages.extensions.QuickMessagesPage
@@ -119,7 +120,6 @@ import com.maginx.agent.ui.pages.setting.SettingPreferencesGeneralPage
 import com.maginx.agent.ui.pages.setting.SettingPreferencesNetworkPage
 import com.maginx.agent.ui.pages.setting.SettingPreferencesUIPage
 import com.maginx.agent.ui.pages.setting.SettingThemePage
-import com.maginx.agent.ui.pages.setting.SettingDonatePage
 import com.maginx.agent.ui.pages.setting.SettingFilesPage
 import com.maginx.agent.ui.pages.setting.SettingMcpDetailPage
 import com.maginx.agent.ui.pages.setting.SettingMcpPage
@@ -375,12 +375,21 @@ class RouteActivity : ComponentActivity() {
                                 HistoryPage()
                             }
 
-                            entry<Screen.Favorite> {
-                                FavoritePage()
+                            entry<Screen.Explore> {
+                                ExplorePage()
                             }
 
+                            entry<Screen.Library> {
+                                LibraryPage()
+                            }
+
+                            // Redirect legacy saved assistant-manager routes to MaginX settings.
                             entry<Screen.Assistant> {
-                                AssistantPage()
+                                SettingPage()
+                            }
+
+                            entry<Screen.Favorite> {
+                                FavoritePage()
                             }
 
                             entry<Screen.AssistantDetail> { key ->
@@ -526,8 +535,9 @@ class RouteActivity : ComponentActivity() {
                                 SettingMcpDetailPage(id = Uuid.parse(key.serverId))
                             }
 
+                            // Keep the serialized route for old saved stacks; donations are no longer shown.
                             entry<Screen.SettingDonate> {
-                                SettingDonatePage()
+                                SettingPage()
                             }
 
                             entry<Screen.QuickStart> {
@@ -671,8 +681,15 @@ sealed interface Screen : NavKey {
     data object History : Screen
 
     @Serializable
+    data object Explore : Screen
+
+    @Serializable
+    data object Library : Screen
+
+    @Serializable
     data object Favorite : Screen
 
+    /** Legacy route retained only so previously saved back stacks can be restored safely. */
     @Serializable
     data object Assistant : Screen
 
@@ -779,6 +796,7 @@ sealed interface Screen : NavKey {
     @Serializable
     data class SettingMcpDetail(val serverId: String) : Screen
 
+    /** Legacy route retained for saved-stack compatibility; it now opens Settings. */
     @Serializable
     data object SettingDonate : Screen
 

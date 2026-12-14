@@ -7,7 +7,7 @@
   <string name="about_page_version">الإصدار</string>
   <string name="about_page_website">الموقع الإلكتروني</string>
   <string name="add">إضافة</string>
-  <string name="app_name">MaginX-Agent</string>
+  <string name="app_name">MaginX</string>
   <string name="asr_button_content_description">التعرف على الكلام</string>
   <string name="asr_button_stop">إيقاف</string>
   <string name="assistant_detail_basic_desc">ضبط الاسم والصورة الرمزية والنموذج والمعلمات</string>
@@ -320,7 +320,7 @@
   <string name="chat_page_message_count">%d رسالة</string>
   <string name="chat_page_move_to_assistant">نقل إلى المساعد</string>
   <string name="chat_page_move_to_folder">نقل إلى مجلد</string>
-  <string name="chat_page_new_chat">دردشة جديدة</string>
+  <string name="chat_page_new_chat">دردشة</string>
   <string name="chat_page_new_message">رسالة جديدة</string>
   <string name="chat_page_nickname_placeholder">يرجى إدخال الاسم المستعار</string>
   <string name="chat_page_no_conversations">لا توجد محادثات</string>
@@ -905,7 +905,7 @@
   <string name="setting_page_asr_silence_duration">مدة الصمت عند نهاية الكلام</string>
   <string name="setting_page_asr_silence_duration_desc">أنهِ الكلام بعد هذه المدة من الصمت المتواصل. الموصى به: 800–1000 مللي ثانية.</string>
   <string name="setting_page_assistant">المساعد</string>
-  <string name="setting_page_assistant_desc">إعداد مساعدين مخصصين (وكلاء)</string>
+  <string name="setting_page_assistant_desc">إعداد شخصية MaginX وذاكرتها وأدواتها</string>
   <string name="setting_page_built_in_tools">الأدوات المضمنة</string>
   <string name="setting_page_built_in_tools_desc">اختر الأدوات المضمنة التي يدعمها النموذج. يتم توفير هذه الأدوات مباشرةً من API دون الحاجة إلى دعم التطبيق. حاليًا، لا تدعم هذه الميزة إلا Gemini API الرسمي.</string>
   <string name="setting_page_built_in_tools_image_generation">إنشاء الصور</string>

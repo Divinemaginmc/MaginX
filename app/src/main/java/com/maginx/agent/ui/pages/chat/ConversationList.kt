@@ -3,7 +3,6 @@ package com.maginx.agent.ui.pages.chat
 import androidx.compose.foundation.layout.heightIn
 import me.rerere.hugeicons.HugeIcons
 import me.rerere.hugeicons.stroke.Folder01
-import me.rerere.hugeicons.stroke.Forward02
 import me.rerere.hugeicons.stroke.Pin
 import me.rerere.hugeicons.stroke.PinOff
 import me.rerere.hugeicons.stroke.Refresh01
@@ -55,7 +54,6 @@ import com.maginx.agent.R
 import com.maginx.agent.data.datastore.ConversationSortOrder
 import com.maginx.agent.data.model.Conversation
 import com.maginx.agent.ui.theme.extendColors
-import com.maginx.agent.utils.mirrorForRtl
 import com.maginx.agent.utils.toLocalString
 import java.time.LocalDate
 import java.time.ZoneId
@@ -88,7 +86,6 @@ fun ColumnScope.ConversationList(
     onDelete: (Conversation) -> Unit = {},
     onRegenerateTitle: (Conversation) -> Unit = {},
     onPin: (Conversation) -> Unit = {},
-    onMoveToAssistant: (Conversation) -> Unit = {},
     onMoveToFolder: (Conversation) -> Unit = {}
 ) {
     var hasScrolledToCurrent by remember(current.id) { mutableStateOf(false) }
@@ -174,7 +171,6 @@ fun ColumnScope.ConversationList(
                         onDelete = onDelete,
                         onRegenerateTitle = onRegenerateTitle,
                         onPin = onPin,
-                        onMoveToAssistant = onMoveToAssistant,
                         onMoveToFolder = onMoveToFolder,
                         modifier = Modifier.animateItem()
                     )
@@ -245,7 +241,6 @@ private fun ConversationItem(
     onDelete: (Conversation) -> Unit = {},
     onRegenerateTitle: (Conversation) -> Unit = {},
     onPin: (Conversation) -> Unit = {},
-    onMoveToAssistant: (Conversation) -> Unit = {},
     onMoveToFolder: (Conversation) -> Unit = {},
     onClick: (Conversation) -> Unit
 ) {
@@ -354,19 +349,6 @@ private fun ConversationItem(
                     },
                     leadingIcon = {
                         Icon(HugeIcons.Refresh01, null)
-                    }
-                )
-
-                DropdownMenuItem(
-                    text = {
-                        Text(stringResource(R.string.chat_page_move_to_assistant))
-                    },
-                    onClick = {
-                        onMoveToAssistant(conversation)
-                        showDropdownMenu = false
-                    },
-                    leadingIcon = {
-                        Icon(HugeIcons.Forward02, null, modifier = Modifier.mirrorForRtl())
                     }
                 )
 

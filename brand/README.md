@@ -23,9 +23,9 @@ is the memorable hook.
 | Indigo 700 | `#312E81` | background base (edge) |
 | Violet 500 | `#8B5CF6` | energy arm tail |
 | Cyan 400 | `#22D3EE` | energy arm tip |
-| Indigo primary (UI) | `#3F51D6` | default theme primary (light) |
-| Indigo primary (UI) | `#C0CAFF` | default theme primary (dark) |
-| Cyan tertiary (UI) | `#006A72` / `#4CDDE8` | default theme tertiary (light/dark) |
+| MaginX blue (UI) | `#2457D6` | default theme primary (light) |
+| Glacier blue (UI) | `#8AB4FF` | default theme primary (dark) |
+| Cyan-blue secondary (UI) | `#286795` / `#7DCFFF` | default theme secondary (light/dark) |
 
 The in-app default theme is `MaginXTheme` (`id = "maginx"`, first preset,
 `app/src/main/java/com/maginx/agent/ui/theme/presets/MaginXTheme.kt`).

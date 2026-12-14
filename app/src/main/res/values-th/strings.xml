@@ -7,7 +7,7 @@
   <string name="about_page_version">เวอร์ชัน</string>
   <string name="about_page_website">เว็บไซต์</string>
   <string name="add">เพิ่ม</string>
-  <string name="app_name">MaginX-Agent</string>
+  <string name="app_name">MaginX</string>
   <string name="asr_button_content_description">การรู้จำเสียงพูด</string>
   <string name="asr_button_stop">หยุด</string>
   <string name="assistant_page_image_url">URL รูปภาพ</string>
@@ -270,7 +270,7 @@
   <string name="confirm_delete">ยืนยันการลบ</string>
   <string name="copied">คัดลอกแล้ว</string>
   <string name="copy">คัดลอก</string>
-  <string name="chat_page_new_chat">แชทใหม่</string>
+  <string name="chat_page_new_chat">แชท</string>
   <string name="chat_page_new_message">ข้อความใหม่</string>
   <string name="chat_page_nickname_placeholder">กรุณากรอกชื่อเล่น</string>
   <string name="chat_page_no_conversations">ไม่มีบทสนทนา</string>
@@ -855,7 +855,7 @@
   <string name="setting_page_about">เกี่ยวกับ</string>
   <string name="setting_page_about_desc">เกี่ยวกับแอปนี้</string>
   <string name="setting_page_assistant">ผู้ช่วย</string>
-  <string name="setting_page_assistant_desc">ตั้งค่าผู้ช่วยส่วนบุคคล (เอเจนต์)</string>
+  <string name="setting_page_assistant_desc">ตั้งค่าบุคลิกภาพ หน่วยความจำ และเครื่องมือของ MaginX</string>
   <string name="setting_page_built_in_tools">เครื่องมือในตัว</string>
   <string name="setting_page_preferences_network_proxy_invalid">กรอก URL พร็อกซีที่ถูกต้องซึ่งมีโฮสต์และพอร์ต</string>
   <string name="setting_page_preferences_network_auto_retry">ลองใหม่อัตโนมัติ</string>

@@ -11,9 +11,9 @@ import com.maginx.agent.ui.theme.PresetTheme
 /**
  * AURORA TITANIUM — the Magin X design system (default theme, id "maginx").
  *
- * A calm, precise, luxurious identity: near-black blue-tinted "titanium" surfaces with a mint
- * aurora primary and a glacier-blue secondary, on porcelain white in light mode. Dark
- * foregrounds sit on the bright accent controls so the mint/glacier read as luminous, not flat.
+ * A calm, precise identity: near-black blue-tinted surfaces, vivid MaginX-blue accents, and
+ * crisp porcelain-white surfaces in light mode. High-contrast accents remain legible and
+ * recognizable across the light and dark palettes.
  *
  * The palette is authored directly from the AURORA TITANIUM tokens; the Material 3 role set is
  * derived from them while preserving the surface-elevation ramp (surfaceContainerLowest →
@@ -33,14 +33,14 @@ val MaginXThemePreset by lazy {
 // ----------------------------------------------------------------------------
 // AURORA TITANIUM — Dark
 // ----------------------------------------------------------------------------
-private val primaryDark = Color(0xFF72E5D0)            // aurora mint
-private val onPrimaryDark = Color(0xFF04231D)           // dark foreground on the bright accent
-private val primaryContainerDark = Color(0xFF0F4A41)
-private val onPrimaryContainerDark = Color(0xFFB9F5E9)
-private val secondaryDark = Color(0xFF79AEFF)           // glacier blue
-private val onSecondaryDark = Color(0xFF051B33)
-private val secondaryContainerDark = Color(0xFF173055)
-private val onSecondaryContainerDark = Color(0xFFC9DFFF)
+private val primaryDark = Color(0xFF8AB4FF)            // MaginX glacier blue
+private val onPrimaryDark = Color(0xFF071A35)
+private val primaryContainerDark = Color(0xFF1D3F73)
+private val onPrimaryContainerDark = Color(0xFFD7E5FF)
+private val secondaryDark = Color(0xFF7DCFFF)           // luminous cyan-blue
+private val onSecondaryDark = Color(0xFF062034)
+private val secondaryContainerDark = Color(0xFF153B5A)
+private val onSecondaryContainerDark = Color(0xFFCBEAFF)
 private val tertiaryDark = Color(0xFF8FB3D4)            // brushed titanium
 private val onTertiaryDark = Color(0xFF07192B)
 private val tertiaryContainerDark = Color(0xFF18344E)
@@ -60,7 +60,7 @@ private val outlineVariantDark = Color(0xFF33455A)
 private val scrimDark = Color(0xFF000000)
 private val inverseSurfaceDark = Color(0xFFE0E6EB)
 private val inverseOnSurfaceDark = Color(0xFF182230)
-private val inversePrimaryDark = Color(0xFF0F3A33)
+private val inversePrimaryDark = Color(0xFF17345D)
 // Titanium elevation ramp (from AURORA TITANIUM tokens):
 //   bg #090D12 · secondary bg #10161E · surface #161E28 · raised #202B36
 private val surfaceDimDark = Color(0xFF090D12)
@@ -112,14 +112,14 @@ private val darkScheme = darkColorScheme(
 // ----------------------------------------------------------------------------
 // AURORA TITANIUM — Light (porcelain)
 // ----------------------------------------------------------------------------
-private val primaryLight = Color(0xFF006C62)            // deep aurora teal
+private val primaryLight = Color(0xFF2457D6)           // MaginX blue
 private val onPrimaryLight = Color(0xFFFFFFFF)
-private val primaryContainerLight = Color(0xFFA6F2E6)
-private val onPrimaryContainerLight = Color(0xFF00201C)
-private val secondaryLight = Color(0xFF3A6BC0)          // glacier blue (deep)
+private val primaryContainerLight = Color(0xFFDCE7FF)
+private val onPrimaryContainerLight = Color(0xFF071A42)
+private val secondaryLight = Color(0xFF286795)          // deep glacier blue
 private val onSecondaryLight = Color(0xFFFFFFFF)
-private val secondaryContainerLight = Color(0xFFDCE6FF)
-private val onSecondaryContainerLight = Color(0xFF0B1E4A)
+private val secondaryContainerLight = Color(0xFFD5EBFF)
+private val onSecondaryContainerLight = Color(0xFF071E32)
 private val tertiaryLight = Color(0xFF48627C)           // brushed titanium
 private val onTertiaryLight = Color(0xFFFFFFFF)
 private val tertiaryContainerLight = Color(0xFFDCE7F1)
@@ -139,7 +139,7 @@ private val outlineVariantLight = Color(0xFFDFE8EC)     // AURORA TITANIUM borde
 private val scrimLight = Color(0xFF000000)
 private val inverseSurfaceLight = Color(0xFF263241)
 private val inverseOnSurfaceLight = Color(0xFFF1F6FA)
-private val inversePrimaryLight = Color(0xFF72E5D0)
+private val inversePrimaryLight = Color(0xFF8AB4FF)
 // Porcelain elevation ramp: bg #F8FAFC · secondary surface #EFF4F7 · surface #FFFFFF
 private val surfaceDimLight = Color(0xFFD9E1E6)
 private val surfaceBrightLight = Color(0xFFFFFFFF)

@@ -988,13 +988,8 @@ private fun TopBar(
         },
         title = {
             if (conversation.messageNodes.isEmpty()) {
-                // 空会话: 顶部只显示助手名;支持 / 捐赠入口已移到"设置"
-                Text(
-                    text = assistant.name.ifBlank { stringResource(R.string.chat_page_new_chat) },
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    style = MaterialTheme.typography.titleMedium,
-                )
+                // Empty conversations keep the MaginX wordmark as the focal point.
+                com.maginx.agent.ui.components.brand.MaginXWordmark()
             } else {
                 val editTitleWarning = stringResource(R.string.chat_page_edit_title_warning)
                 Surface(
@@ -1017,7 +1012,7 @@ private fun TopBar(
                         )
                         if (chatModel != null && provider != null) {
                             Text(
-                                text = "${assistant.name.ifBlank { stringResource(R.string.assistant_page_default_assistant) }} / ${chatModel.displayName} (${provider.name})",
+                                text = "MaginX / ${chatModel.displayName} (${provider.name})",
                                 overflow = TextOverflow.Ellipsis,
                                 maxLines = 1,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,

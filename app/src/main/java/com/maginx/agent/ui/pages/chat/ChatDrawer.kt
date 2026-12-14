@@ -1,14 +1,8 @@
 package com.maginx.agent.ui.pages.chat
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import me.rerere.hugeicons.stroke.ArrowRight01
-import me.rerere.hugeicons.stroke.Codesandbox
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -67,47 +61,32 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import me.rerere.hugeicons.HugeIcons
-import me.rerere.hugeicons.stroke.ChartColumn
+import me.rerere.hugeicons.stroke.Codesandbox
 import me.rerere.hugeicons.stroke.Delete01
 import me.rerere.hugeicons.stroke.Folder01
 import me.rerere.hugeicons.stroke.FolderAdd
 import me.rerere.hugeicons.stroke.Image02
 import me.rerere.hugeicons.stroke.ImageToVideo
-import me.rerere.hugeicons.stroke.InLove
-import me.rerere.hugeicons.stroke.LanguageCircle
 import me.rerere.hugeicons.stroke.PencilEdit01
 import me.rerere.hugeicons.stroke.Search01
 import me.rerere.hugeicons.stroke.Settings03
-import me.rerere.hugeicons.stroke.Sorting01
-import me.rerere.hugeicons.stroke.Tick01
 import com.maginx.agent.BuildConfig
 import com.maginx.agent.R
 import com.maginx.agent.Screen
-import com.maginx.agent.data.datastore.ConversationSortOrder
 import com.maginx.agent.data.datastore.Settings
-import com.maginx.agent.data.model.Assistant
 import com.maginx.agent.data.model.Conversation
 import com.maginx.agent.data.model.Folder
-import com.maginx.agent.data.repository.ConversationRepository
-import com.maginx.agent.ui.components.ai.AssistantPicker
 import com.maginx.agent.ui.components.ui.BackupReminderCard
-import com.maginx.agent.ui.components.ui.UIAvatar
 import com.maginx.agent.ui.components.ui.UpdateCard
 import androidx.compose.ui.draw.clip
 import com.maginx.agent.ui.context.LocalToaster
 import com.maginx.agent.ui.context.Navigator
 import com.maginx.ui.toast.ToastType
-import com.maginx.agent.ui.hooks.EditStateContent
-import com.maginx.agent.ui.hooks.readBooleanPreference
-import com.maginx.agent.ui.hooks.useEditState
 import com.maginx.agent.ui.modifier.onClick
 import com.maginx.agent.utils.navigateToChatPage
-import com.maginx.ui.components.Tooltip
 import org.koin.androidx.compose.koinViewModel
-import org.koin.compose.koinInject
 import kotlin.uuid.Uuid
 
 @Composable
@@ -120,7 +99,6 @@ fun ChatDrawerContent(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val toaster = LocalToaster.current
-    val repo = koinInject<ConversationRepository>()
 
     val activity = context as ComponentActivity
     val drawerVm: ChatDrawerVM = koinViewModel(viewModelStoreOwner = activity)
@@ -148,22 +126,6 @@ fun ChatDrawerContent(
     val conversationJobs by vm.conversationJobs.collectAsStateWithLifecycle(
         initialValue = emptyMap(),
     )
-
-    // 昵称编辑状态
-    val nicknameEditState = useEditState<String> { newNickname ->
-        vm.updateSettings {
-            it.copy(
-                displaySetting = it.displaySetting.copy(
-                    userNickname = newNickname
-                )
-            )
-        }
-    }
-
-    // 移动对话状态
-    var showMoveToAssistantSheet by remember { mutableStateOf(false) }
-    var conversationToMove by remember { mutableStateOf<Conversation?>(null) }
-    val bottomSheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
 
     // 文件夹相关状态
     var showMoveToFolderSheet by remember { mutableStateOf(false) }
@@ -193,10 +155,6 @@ fun ChatDrawerContent(
     val windowHeight = LocalWindowInfo.current.containerDpSize.height
     val scrollableHeader = windowHeight < 720.dp || LocalDensity.current.fontScale > 1.15f
     var showFolders by rememberSaveable { mutableStateOf(false) }
-    var showExplore by rememberSaveable { mutableStateOf(false) }
-    var showProfile by remember { mutableStateOf(false) }
-    val nickname = settings.displaySetting.userNickname.ifBlank { stringResource(R.string.user_default_name) }
-    val profileLabel = stringResource(R.string.mx_profile_menu, nickname)
 
     // 抽屉顶部：更新/备份提醒、用户信息、常用入口和文件夹栏
     val drawerHeader: @Composable () -> Unit = {
@@ -211,10 +169,7 @@ fun ChatDrawerContent(
                     .padding(start = 12.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = "MaginX",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
+                com.maginx.agent.ui.components.brand.MaginXWordmark(
                     modifier = Modifier.weight(1f),
                 )
 
@@ -228,13 +183,18 @@ fun ChatDrawerContent(
                 }
             }
 
-            DrawerEntry(HugeIcons.Image02, stringResource(R.string.chat_page_menu_image_generation)) {
+            DrawerEntry(HugeIcons.Folder01, stringResource(R.string.mx_projects)) {
+                navController.navigate(Screen.Workspaces)
+            }
+            DrawerEntry(HugeIcons.Image02, stringResource(R.string.mx_images)) {
                 navController.navigate(Screen.ImageGen)
             }
-            DrawerEntry(HugeIcons.ImageToVideo, stringResource(R.string.media_creation_title)) {
-                navController.navigate(Screen.MediaCreationSessions)
+            DrawerEntry(HugeIcons.ImageToVideo, stringResource(R.string.mx_library)) {
+                navController.navigate(Screen.Library)
             }
-            DrawerEntry(HugeIcons.Codesandbox, stringResource(R.string.mx_explore)) { showExplore = true }
+            DrawerEntry(HugeIcons.Codesandbox, stringResource(R.string.mx_explore)) {
+                navController.navigate(Screen.Explore)
+            }
 
             if (updateChecksEnabled && !BuildConfig.IS_PLAY_STORE) {
                 UpdateCard(vm)
@@ -281,20 +241,6 @@ fun ChatDrawerContent(
                         modifier = Modifier.size(22.dp),
                     )
                 }
-                ConversationSortButton(
-                    sortOrder = settings.displaySetting.conversationSortOrder,
-                    onSortOrderChange = { sortOrder ->
-                        vm.updateSettings {
-                            it.copy(
-                                displaySetting = it.displaySetting.copy(
-                                    conversationSortOrder = sortOrder
-                                )
-                            )
-                        }
-                        // 换排序后回到顶部，否则会停留在原来滚动到的位置
-                        scope.launch { conversationListState.scrollToItem(0) }
-                    },
-                )
             }
             AnimatedVisibility(visible = showFolders) {
                 FolderBar(
@@ -348,10 +294,6 @@ fun ChatDrawerContent(
                 onPin = {
                     vm.updatePinnedStatus(it)
                 },
-                onMoveToAssistant = {
-                    conversationToMove = it
-                    showMoveToAssistantSheet = true
-                },
                 onMoveToFolder = {
                     conversationToMoveFolder = it
                     showMoveToFolderSheet = true
@@ -364,32 +306,7 @@ fun ChatDrawerContent(
                 )
             }
 
-            // 助手选择器
-            AssistantPicker(
-                settings = settings,
-                onSelectAssistant = { assistant ->
-                    val updateJob = vm.updateSettings { it.copy(assistantId = assistant.id) }
-                    scope.launch {
-                        updateJob.join()
-                        val id = if (context.readBooleanPreference("create_new_conversation_on_start", true)) {
-                            Uuid.random()
-                        } else {
-                            repo.getConversationsOfAssistant(assistant.id)
-                                .first()
-                                .firstOrNull()
-                                ?.id ?: Uuid.random()
-                        }
-                        navigateToChatPage(navigator = navController, chatId = id)
-                    }
-                },
-                modifier = Modifier.fillMaxWidth(),
-                onClickSetting = {
-                    val currentAssistantId = settings.assistantId
-                    navController.navigate(Screen.AssistantDetail(id = currentAssistantId.toString()))
-                }
-            )
-
-            // One compose action, one profile menu.
+            // One compose action and one direct settings entry.
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -425,107 +342,20 @@ fun ChatDrawerContent(
                     }
                 }
 
-                Box {
-                    UIAvatar(
-                        name = nickname,
-                        value = settings.displaySetting.userAvatar,
-                        onClick = { showProfile = true },
-                        modifier = Modifier.size(48.dp).semantics { contentDescription = profileLabel },
+                Surface(
+                    onClick = { navController.navigate(Screen.Setting) },
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ) {
+                    Icon(
+                        imageVector = HugeIcons.Settings03,
+                        contentDescription = stringResource(R.string.settings),
+                        modifier = Modifier.padding(12.dp).size(24.dp),
                     )
-                    DropdownMenu(expanded = showProfile, onDismissRequest = { showProfile = false }) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.settings)) },
-                            leadingIcon = { Icon(HugeIcons.Settings03, null) },
-                            onClick = {
-                                showProfile = false
-                                navController.navigate(Screen.Setting)
-                            },
-                        )
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.mx_edit_profile)) },
-                            leadingIcon = { Icon(HugeIcons.PencilEdit01, null) },
-                            onClick = {
-                                showProfile = false
-                                nicknameEditState.open(settings.displaySetting.userNickname)
-                            },
-                        )
-                    }
                 }
             }
         }
-    }
-
-    if (showExplore) {
-        ModalBottomSheet(onDismissRequest = { showExplore = false }) {
-            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp)) {
-                Text(stringResource(R.string.mx_explore), style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(start = 12.dp, bottom = 12.dp))
-                DrawerEntry(HugeIcons.LanguageCircle, stringResource(R.string.chat_page_menu_ai_translator)) {
-                    showExplore = false
-                    navController.navigate(Screen.Translator)
-                }
-                DrawerEntry(HugeIcons.InLove, stringResource(R.string.favorite_page_title)) {
-                    showExplore = false
-                    navController.navigate(Screen.Favorite)
-                }
-                DrawerEntry(HugeIcons.ChartColumn, stringResource(R.string.drawer_statistics)) {
-                    showExplore = false
-                    navController.navigate(Screen.Stats)
-                }
-            }
-        }
-    }
-
-    // 昵称编辑对话框
-    nicknameEditState.EditStateContent { nickname, onUpdate ->
-        AlertDialog(
-            onDismissRequest = {
-                nicknameEditState.dismiss()
-            },
-            title = {
-                Text(stringResource(R.string.mx_edit_profile))
-            },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    val avatarLabel = stringResource(R.string.avatar_change_avatar)
-                    UIAvatar(
-                        name = nickname.ifBlank { stringResource(R.string.user_default_name) },
-                        value = settings.displaySetting.userAvatar,
-                        modifier = Modifier.size(60.dp).align(Alignment.CenterHorizontally)
-                            .semantics { contentDescription = avatarLabel },
-                        onUpdate = { value ->
-                            vm.updateSettings { it.copy(displaySetting = it.displaySetting.copy(userAvatar = value)) }
-                        },
-                    )
-                    OutlinedTextField(
-                        value = nickname,
-                        onValueChange = onUpdate,
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                        label = { Text(stringResource(R.string.chat_page_edit_nickname)) },
-                        placeholder = { Text(stringResource(R.string.chat_page_nickname_placeholder)) },
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        nicknameEditState.confirm()
-                    }
-                ) {
-                    Text(stringResource(R.string.chat_page_save))
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        nicknameEditState.dismiss()
-                    }
-                ) {
-                    Text(stringResource(R.string.chat_page_cancel))
-                }
-            }
-        )
     }
 
     // 移动到文件夹 Bottom Sheet
@@ -714,51 +544,7 @@ fun ChatDrawerContent(
         )
     }
 
-    // 移动到助手 Bottom Sheet
-    if (showMoveToAssistantSheet) {
-        ModalBottomSheet(
-            onDismissRequest = {
-                showMoveToAssistantSheet = false
-                conversationToMove = null
-            },
-            sheetState = bottomSheetState
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 400.dp)
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.chat_page_move_to_assistant),
-                    style = MaterialTheme.typography.titleLarge,
-                    modifier = Modifier.padding(bottom = 8.dp)
-                )
 
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    items(settings.assistants) { assistant ->
-                        AssistantItem(
-                            assistant = assistant,
-                            isCurrentAssistant = assistant.id == conversationToMove?.assistantId,
-                            onClick = {
-                                conversationToMove?.let { conversation ->
-                                    vm.moveConversationToAssistant(conversation, assistant.id)
-                                    scope.launch {
-                                        bottomSheetState.hide()
-                                        showMoveToAssistantSheet = false
-                                        conversationToMove = null
-                                    }
-                                }
-                            }
-                        )
-                    }
-                }
-            }
-        }
-    }
 }
 
 @Composable
@@ -878,61 +664,6 @@ private fun FolderBar(
 }
 
 @Composable
-private fun ConversationSortButton(
-    sortOrder: ConversationSortOrder,
-    onSortOrderChange: (ConversationSortOrder) -> Unit,
-) {
-    var menuExpanded by remember { mutableStateOf(false) }
-    Box {
-        Surface(
-            onClick = { menuExpanded = true },
-            shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-        ) {
-            Tooltip(
-                tooltip = { Text(stringResource(R.string.chat_page_sort_conversations)) }
-            ) {
-                Icon(
-                    imageVector = HugeIcons.Sorting01,
-                    contentDescription = stringResource(R.string.chat_page_sort_conversations),
-                    modifier = Modifier
-                        .padding(13.dp)
-                        .size(22.dp),
-                )
-            }
-        }
-        DropdownMenu(
-            expanded = menuExpanded,
-            onDismissRequest = { menuExpanded = false },
-        ) {
-            ConversationSortOrder.entries.forEach { option ->
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            stringResource(
-                                when (option) {
-                                    ConversationSortOrder.UPDATE_TIME -> R.string.chat_page_sort_by_update_time
-                                    ConversationSortOrder.CREATE_TIME -> R.string.chat_page_sort_by_create_time
-                                }
-                            )
-                        )
-                    },
-                    trailingIcon = {
-                        if (option == sortOrder) {
-                            Icon(HugeIcons.Tick01, null, modifier = Modifier.size(18.dp))
-                        }
-                    },
-                    onClick = {
-                        menuExpanded = false
-                        if (option != sortOrder) onSortOrderChange(option)
-                    }
-                )
-            }
-        }
-    }
-}
-
-@Composable
 private fun FolderChip(
     label: String,
     selected: Boolean,
@@ -968,57 +699,6 @@ private fun FolderChip(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-        }
-    }
-}
-
-@Composable
-private fun AssistantItem(
-    assistant: Assistant,
-    isCurrentAssistant: Boolean,
-    onClick: () -> Unit
-) {
-    Surface(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        color = if (isCurrentAssistant) {
-            MaterialTheme.colorScheme.surfaceVariant
-        } else {
-            MaterialTheme.colorScheme.surface
-        },
-        tonalElevation = if (isCurrentAssistant) 2.dp else 0.dp
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            UIAvatar(
-                name = assistant.name,
-                value = assistant.avatar,
-                onUpdate = {},
-                modifier = Modifier.size(40.dp),
-            )
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
-                Text(
-                    text = assistant.name.ifBlank { stringResource(R.string.assistant_page_default_assistant) },
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                if (isCurrentAssistant) {
-                    Text(
-                        text = stringResource(R.string.assistant_page_current_assistant),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
         }
     }
 }
