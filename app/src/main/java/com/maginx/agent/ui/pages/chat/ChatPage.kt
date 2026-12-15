@@ -602,7 +602,8 @@ private fun AuroraHome(
     onOpenConversation: (Conversation) -> Unit,
 ) {
     val isOffline = !rememberNetworkOnline()
-    val intro = !isOffline && !hasModel && recentConversations.isEmpty()
+    // Keep the first-run composition centered and welcoming even after a model is configured.
+    val intro = recentConversations.isEmpty()
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -662,12 +663,14 @@ private fun AuroraHome(
         if (hasModel) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 AuroraQuickAction(
+                    icon = "✍️",
                     label = stringResource(R.string.home_qa_write),
                     starter = stringResource(R.string.home_starter_write),
                     onClick = onQuickAction,
                     modifier = Modifier.weight(1f),
                 )
                 AuroraQuickAction(
+                    icon = "💡",
                     label = stringResource(R.string.home_qa_create),
                     starter = stringResource(R.string.home_starter_create),
                     onClick = onQuickAction,
@@ -677,12 +680,14 @@ private fun AuroraHome(
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 AuroraQuickAction(
+                    icon = "⌘",
                     label = stringResource(R.string.home_qa_code),
                     starter = stringResource(R.string.home_starter_code),
                     onClick = onQuickAction,
                     modifier = Modifier.weight(1f),
                 )
                 AuroraQuickAction(
+                    icon = "✦",
                     label = stringResource(R.string.home_qa_explore),
                     starter = stringResource(R.string.home_starter_explore),
                     onClick = onQuickAction,
@@ -728,32 +733,52 @@ private fun AuroraHome(
 
 @Composable
 private fun AuroraQuickAction(
+    icon: String,
     label: String,
     starter: String,
     onClick: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val accent = MaterialTheme.colorScheme.primary
     Surface(
         onClick = { onClick(starter) },
         modifier = modifier,
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.64f),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.28f)),
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .padding(horizontal = 8.dp, vertical = 8.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+        Box {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(
+                        Brush.linearGradient(
+                            colors = listOf(
+                                Color.White.copy(alpha = 0.075f),
+                                accent.copy(alpha = 0.055f),
+                                MaterialTheme.colorScheme.surface.copy(alpha = 0.06f),
+                            ),
+                        ),
+                    ),
             )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 54.dp)
+                    .padding(horizontal = 15.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(text = icon, style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.width(9.dp))
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelLarge,
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
