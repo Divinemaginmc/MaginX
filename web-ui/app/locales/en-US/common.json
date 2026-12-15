@@ -112,12 +112,17 @@
     "load_more": "Loading more..."
   },
   "web_auth_gate": {
-    "title": "Web API is locked",
+    "title": "Connect to MaginX",
     "description": "Enter your access password to continue using the embedded web client.",
+    "remote_description": "Connect to your running MaginX app, then enter its Web API access password. The connection URL is saved only in this browser.",
+    "server_url_label": "MaginX app server URL",
+    "server_url_placeholder": "https://your-secure-app-server",
+    "server_url_help": "On this phone, try http://127.0.0.1:8080. For a different device, use an HTTPS address you control. Enable the app Web Server and JWT password first. Only connect to a server you control; your password and access token are sent to this address.",
+    "server_url_required": "Enter the URL of your running MaginX app server.",
     "password_placeholder": "Access password",
     "password_required": "Please enter your access password.",
-    "unlock": "Unlock",
-    "unlocking": "Unlocking...",
-    "unlock_failed": "Failed to unlock Web API access."
+    "unlock": "Connect and unlock",
+    "unlocking": "Connecting...",
+    "unlock_failed": "Could not connect or unlock MaginX. Check the server URL, Web Server status, and password."
   }
 }

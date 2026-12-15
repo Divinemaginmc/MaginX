@@ -27,8 +27,73 @@ export class ApiError extends Error {
 
 const WEB_AUTH_STORAGE_KEY = "maginx:web-auth";
 const WEB_AUTH_REQUIRED_EVENT = "maginx:web-auth-required";
+const WEB_API_BASE_URL_STORAGE_KEY = "maginx:web-api-base-url";
 const WEB_AUTH_EXPIRY_SKEW_MILLIS = 10_000;
 const WEB_AUTH_QUERY_KEY = "access_token";
+
+export function isHostedPanel(): boolean {
+  return isBrowser() && window.location.protocol === "https:";
+}
+
+export function getApiBaseUrl(): string {
+  if (!isBrowser()) return "";
+  return window.localStorage.getItem(WEB_API_BASE_URL_STORAGE_KEY)?.replace(/\/+$/, "") ?? "";
+}
+
+export function setApiBaseUrl(value: string): void {
+  if (!isBrowser()) return;
+  const trimmed = value.trim();
+  if (!trimmed) {
+    window.localStorage.removeItem(WEB_API_BASE_URL_STORAGE_KEY);
+    clearWebAuthToken();
+    return;
+  }
+
+  let parsed: URL;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw new Error("Enter a complete app server URL, including http:// or https://.");
+  }
+  const isLoopback = ["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname.toLowerCase());
+  if (
+    !["http:", "https:"].includes(parsed.protocol) ||
+    parsed.username ||
+    parsed.password ||
+    parsed.search ||
+    parsed.hash ||
+    (isHostedPanel() && parsed.protocol === "http:" && !isLoopback)
+  ) {
+    throw new Error(
+      "Use an HTTPS app server URL (HTTP is allowed only for localhost) without credentials, query, or fragment.",
+    );
+  }
+
+  const next = parsed.toString().replace(/\/+$/, "");
+  if (next !== getApiBaseUrl()) clearWebAuthToken();
+  window.localStorage.setItem(WEB_API_BASE_URL_STORAGE_KEY, next);
+}
+
+function getApiPrefixUrl(): string {
+  const baseUrl = getApiBaseUrl();
+  return baseUrl ? `${baseUrl}/api` : "/api";
+}
+
+function createApiClient() {
+  return ky.create({
+    prefixUrl: getApiPrefixUrl(),
+    timeout: 30000,
+    hooks: {
+      beforeRequest: [
+        (request) => {
+          const token = getValidWebAuthToken();
+          if (!token || request.headers.has("Authorization")) return;
+          request.headers.set("Authorization", `Bearer ${token}`);
+        },
+      ],
+    },
+  });
+}
 
 function isBrowser(): boolean {
   return typeof window !== "undefined";
@@ -64,24 +129,16 @@ function getValidWebAuthToken(): string | null {
   return auth.token;
 }
 
-function dispatchWebAuthRequired(detail: WebAuthRequiredEventDetail) {
-  if (!isBrowser()) return;
-  window.dispatchEvent(new CustomEvent<WebAuthRequiredEventDetail>(WEB_AUTH_REQUIRED_EVENT, { detail }));
+export function hasValidWebAuthToken(): boolean {
+  return getValidWebAuthToken() !== null;
 }
 
-const kyInstance = ky.create({
-  prefixUrl: "/api",
-  timeout: 30000,
-  hooks: {
-    beforeRequest: [
-      (request) => {
-        const token = getValidWebAuthToken();
-        if (!token || request.headers.has("Authorization")) return;
-        request.headers.set("Authorization", `Bearer ${token}`);
-      },
-    ],
-  },
-});
+function dispatchWebAuthRequired(detail: WebAuthRequiredEventDetail) {
+  if (!isBrowser()) return;
+  window.dispatchEvent(
+    new CustomEvent<WebAuthRequiredEventDetail>(WEB_AUTH_REQUIRED_EVENT, { detail }),
+  );
+}
 
 async function handleError(error: unknown): Promise<never> {
   if (error instanceof HTTPError) {
@@ -100,6 +157,12 @@ async function handleError(error: unknown): Promise<never> {
       dispatchWebAuthRequired({ message, code });
     }
     throw new ApiError(message, code);
+  }
+  if (isHostedPanel() && getApiBaseUrl()) {
+    dispatchWebAuthRequired({
+      message: "Unable to reach the configured MaginX app server.",
+      code: 0,
+    });
   }
   throw error;
 }
@@ -133,10 +196,12 @@ export function onWebAuthRequired(
 export function appendWebAuthQuery(url: string): string {
   if (!isBrowser() || !url.startsWith("/api/")) return url;
 
+  const baseUrl = getApiBaseUrl();
+  const resolvedUrl = baseUrl ? `${baseUrl}${url}` : url;
   const token = getValidWebAuthToken();
-  if (!token) return url;
+  if (!token) return resolvedUrl;
 
-  const [pathWithQuery, hash = ""] = url.split("#", 2);
+  const [pathWithQuery, hash = ""] = resolvedUrl.split("#", 2);
   const separator = pathWithQuery.includes("?") ? "&" : "?";
   const encodedToken = encodeURIComponent(token);
   const nextPath = `${pathWithQuery}${separator}${WEB_AUTH_QUERY_KEY}=${encodedToken}`;
@@ -149,42 +214,50 @@ export function appendWebAuthQuery(url: string): string {
 const api = {
   async get<T>(url: string, options?: Options): Promise<T> {
     try {
-      return await kyInstance.get(url, options).json<T>();
+      return await createApiClient().get(url, options).json<T>();
     } catch (error) {
       return handleError(error);
     }
   },
   async post<T>(url: string, data?: unknown, options?: Options): Promise<T> {
     try {
-      return await kyInstance.post(url, { ...options, json: data }).json<T>();
+      return await createApiClient()
+        .post(url, { ...options, json: data })
+        .json<T>();
     } catch (error) {
       return handleError(error);
     }
   },
   async postMultipart<T>(url: string, formData: FormData, options?: Options): Promise<T> {
     try {
-      return await kyInstance.post(url, { ...options, body: formData }).json<T>();
+      return await createApiClient()
+        .post(url, { ...options, body: formData })
+        .json<T>();
     } catch (error) {
       return handleError(error);
     }
   },
   async put<T>(url: string, data?: unknown, options?: Options): Promise<T> {
     try {
-      return await kyInstance.put(url, { ...options, json: data }).json<T>();
+      return await createApiClient()
+        .put(url, { ...options, json: data })
+        .json<T>();
     } catch (error) {
       return handleError(error);
     }
   },
   async patch<T>(url: string, data?: unknown, options?: Options): Promise<T> {
     try {
-      return await kyInstance.patch(url, { ...options, json: data }).json<T>();
+      return await createApiClient()
+        .patch(url, { ...options, json: data })
+        .json<T>();
     } catch (error) {
       return handleError(error);
     }
   },
   async delete<T>(url: string, options?: Options): Promise<T> {
     try {
-      return await kyInstance.delete(url, options).json<T>();
+      return await createApiClient().delete(url, options).json<T>();
     } catch (error) {
       return handleError(error);
     }
@@ -221,7 +294,7 @@ async function sse<T>(
   let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
 
   try {
-    const response = await kyInstance.get(url, {
+    const response = await createApiClient().get(url, {
       ...options,
       headers: {
         ...options?.headers,

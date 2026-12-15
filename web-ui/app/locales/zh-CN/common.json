@@ -112,12 +112,17 @@
     "load_more": "加载更多..."
   },
   "web_auth_gate": {
-    "title": "Web API 已锁定",
+    "title": "连接到 MaginX",
     "description": "请输入访问密码以继续使用内置网页客户端。",
+    "remote_description": "先连接正在运行的 MaginX 应用，然后输入其 Web API 访问密码。连接地址仅保存在此浏览器中。",
+    "server_url_label": "MaginX 应用服务器地址",
+    "server_url_placeholder": "https://你的安全应用服务器",
+    "server_url_help": "在此手机上可尝试 http://127.0.0.1:8080。其他设备请使用你控制的 HTTPS 地址。请先在应用中启用 Web Server 和 JWT 密码。仅连接你控制的服务器；密码和访问令牌会发送到此地址。",
+    "server_url_required": "请输入正在运行的 MaginX 应用服务器地址。",
     "password_placeholder": "访问密码",
     "password_required": "请输入访问密码。",
-    "unlock": "解锁",
-    "unlocking": "正在解锁...",
-    "unlock_failed": "Web API 解锁失败。"
+    "unlock": "连接并解锁",
+    "unlocking": "正在连接...",
+    "unlock_failed": "无法连接或解锁 MaginX。请检查服务器地址、Web Server 状态和密码。"
   }
 }
