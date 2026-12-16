@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,6 +41,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -328,19 +330,34 @@ private fun CardGroupListItem(
 internal fun JoinedSettingsGroup(content: CardGroupScope.() -> Unit) {
     val group = CardGroupScopeImpl()
     group.content()
-    Column {
-        val count = group.items.size
-        group.items.fastForEachIndexed { index, item ->
-            if (index > 0) {
-                HorizontalDivider(
-                    thickness = 1.dp,
-                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f),
-                )
-            }
-            if (item.formContent == null) {
-                CardGroupListItem(item, count, index, joined = true)
-            } else {
-                CardGroupFormItem(item, item.formContent, count, index)
+    Surface(
+        shape = RoundedCornerShape(CardGroupCorner),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(
+            1.dp,
+            Brush.linearGradient(
+                listOf(
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.22f),
+                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.48f),
+                ),
+            ),
+        ),
+        tonalElevation = 1.dp,
+    ) {
+        Column {
+            val count = group.items.size
+            group.items.fastForEachIndexed { index, item ->
+                if (index > 0) {
+                    HorizontalDivider(
+                        thickness = 1.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f),
+                    )
+                }
+                if (item.formContent == null) {
+                    CardGroupListItem(item, count, index, joined = true)
+                } else {
+                    CardGroupFormItem(item, item.formContent, count, index)
+                }
             }
         }
     }

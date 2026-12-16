@@ -56,6 +56,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.delay
@@ -160,7 +161,7 @@ fun ChatDrawerContent(
     val drawerHeader: @Composable () -> Unit = {
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             // 标题行: MaginX + 搜索入口
             Row(
@@ -191,6 +192,9 @@ fun ChatDrawerContent(
             }
             DrawerEntry(HugeIcons.ImageToVideo, stringResource(R.string.mx_library)) {
                 navController.navigate(Screen.Library)
+            }
+            DrawerEntry(HugeIcons.Sparkles, stringResource(R.string.mx_maginx)) {
+                navController.navigate(Screen.AssistantDetail(settings.assistantId.toString()))
             }
             DrawerEntry(HugeIcons.Codesandbox, stringResource(R.string.mx_explore)) {
                 navController.navigate(Screen.Explore)
@@ -257,7 +261,10 @@ fun ChatDrawerContent(
     }
 
     ModalDrawerSheet(
-        modifier = Modifier.width((LocalWindowInfo.current.containerDpSize.width * 0.84f).coerceAtMost(336.dp))
+        modifier = Modifier.width((LocalWindowInfo.current.containerDpSize.width * 0.86f).coerceAtMost(352.dp)),
+        drawerShape = RoundedCornerShape(topEnd = 30.dp, bottomEnd = 30.dp),
+        drawerContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        drawerContentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Column(
             modifier = Modifier.padding(8.dp),
@@ -552,17 +559,30 @@ private fun DrawerEntry(icon: ImageVector, text: String, onClick: () -> Unit) {
     Surface(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(18.dp),
         color = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 58.dp)
+                .padding(horizontal = 14.dp, vertical = 9.dp),
+            horizontalArrangement = Arrangement.spacedBy(19.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(icon, null, modifier = Modifier.size(22.dp))
-            Text(text, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+            Icon(
+                icon,
+                null,
+                modifier = Modifier.size(25.dp),
+                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.92f),
+            )
+            Text(
+                text,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 0.1.sp,
+            )
         }
     }
 }

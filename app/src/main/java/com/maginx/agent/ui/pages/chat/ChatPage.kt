@@ -13,6 +13,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
@@ -68,6 +69,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -616,37 +621,13 @@ private fun AuroraHome(
             AuroraOfflineBanner()
             Spacer(Modifier.height(16.dp))
         }
-        // 漂浮的 AURORA X 标识(柔光晕,随主题明暗自适应)
-        Box(
-            modifier = Modifier
-                .size(104.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.radialGradient(
-                            colors = listOf(
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0f),
-                            ),
-                        ),
-                        shape = CircleShape,
-                    ),
-            )
-            Image(
-                painter = painterResource(R.drawable.ic_aurex),
-                contentDescription = null,
-                modifier = Modifier.size(72.dp),
-            )
-        }
-        Spacer(Modifier.height(12.dp))
+        AuroraHomeHero(Modifier.fillMaxWidth())
+        Spacer(Modifier.height(8.dp))
         Text(
             text = stringResource(R.string.home_title),
-            style = MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineMedium,
             textAlign = if (intro) TextAlign.Center else TextAlign.Start,
-            fontWeight = FontWeight.SemiBold,
+            fontWeight = FontWeight.Bold,
         )
         Spacer(Modifier.height(6.dp))
         Text(
@@ -727,6 +708,83 @@ private fun AuroraHome(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
             )
+        }
+    }
+}
+
+@Composable
+private fun AuroraHomeHero(modifier: Modifier = Modifier) {
+    val blue = MaterialTheme.colorScheme.primary
+    val violet = Color(0xFF8B73FF)
+    val cyan = Color(0xFF62D9FF)
+    Box(
+        modifier = modifier.height(164.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.fillMaxSize()) {
+            // Quiet flowing strands add atmosphere without competing with the welcome copy.
+            repeat(3) { index ->
+                val offsetY = index * 5.dp.toPx()
+                val wave = Path().apply {
+                    moveTo(-size.width * 0.05f, size.height * 0.66f + offsetY)
+                    cubicTo(
+                        size.width * 0.20f, size.height * 0.34f + offsetY,
+                        size.width * 0.35f, size.height * 0.82f + offsetY,
+                        size.width * 0.54f, size.height * 0.60f + offsetY,
+                    )
+                    cubicTo(
+                        size.width * 0.73f, size.height * 0.38f + offsetY,
+                        size.width * 0.88f, size.height * 0.44f + offsetY,
+                        size.width * 1.05f, size.height * 0.68f + offsetY,
+                    )
+                }
+                drawPath(wave, blue.copy(alpha = 0.10f - index * 0.02f), style = Stroke(1.dp.toPx()))
+            }
+            drawCircle(blue.copy(alpha = 0.65f), radius = 2.dp.toPx(), center = Offset(size.width * 0.16f, size.height * 0.42f))
+            drawCircle(cyan.copy(alpha = 0.55f), radius = 1.5.dp.toPx(), center = Offset(size.width * 0.83f, size.height * 0.38f))
+        }
+
+        Box(
+            modifier = Modifier
+                .size(140.dp)
+                .background(
+                    Brush.radialGradient(
+                        colors = listOf(blue.copy(alpha = 0.20f), violet.copy(alpha = 0.09f), Color.Transparent),
+                    ),
+                    CircleShape,
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Canvas(Modifier.size(108.dp)) {
+                val center = Offset(size.width / 2f, size.height / 2f)
+                val radius = size.minDimension * 0.42f
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        colors = listOf(Color(0xFF253C7D), Color(0xFF101A3B), Color(0xFF080D1E)),
+                        center = Offset(size.width * 0.34f, size.height * 0.28f),
+                        radius = size.minDimension * 0.78f,
+                    ),
+                    radius = radius,
+                    center = center,
+                )
+                drawCircle(
+                    brush = Brush.linearGradient(listOf(cyan.copy(alpha = 0.9f), blue.copy(alpha = 0.78f), violet.copy(alpha = 0.9f))),
+                    radius = radius,
+                    center = center,
+                    style = Stroke(width = 2.dp.toPx()),
+                )
+                val reach = radius * 0.47f
+                val startA = Offset(center.x - reach, center.y - reach)
+                val endA = Offset(center.x + reach, center.y + reach)
+                val startB = Offset(center.x + reach, center.y - reach)
+                val endB = Offset(center.x - reach, center.y + reach)
+                val width = size.minDimension * 0.105f
+                drawLine(blue.copy(alpha = 0.24f), startA, endA, strokeWidth = width * 2.1f, cap = StrokeCap.Round)
+                drawLine(violet.copy(alpha = 0.22f), startB, endB, strokeWidth = width * 2.1f, cap = StrokeCap.Round)
+                drawLine(Brush.linearGradient(listOf(Color.White, cyan, blue), startA, endA), startA, endA, strokeWidth = width, cap = StrokeCap.Round)
+                drawLine(Brush.linearGradient(listOf(violet, Color(0xFF87B6FF), Color.White), startB, endB), startB, endB, strokeWidth = width, cap = StrokeCap.Round)
+                drawCircle(Color.White.copy(alpha = 0.70f), radius = 2.dp.toPx(), center = Offset(size.width * 0.36f, size.height * 0.28f))
+            }
         }
     }
 }

@@ -62,20 +62,23 @@ fun MeshGradientBackground(
     )
     // 针对各自身上的乘数，传入消除小数所需的最小公倍数圈数
     // 不在此处读值: 相位在 draw 闭包里读, 每帧只触发重绘而不是重组
-    val p1 = phase(5_500, loops = 20, "p1") // 1.15 对应 20 圈 (总长 110秒)
-    val p2 = phase(7_000, loops = 1,  "p2") // 1.0  对应 1 圈
-    val p3 = phase(8_500, loops = 10, "p3") // 0.9  对应 10 圈 (总长 85秒)
-    val p4 = phase(6_200, loops = 10, "p4") // 1.1  对应 10 圈 (总长 62秒)
+    // Slow drift (one cycle per 55–80s) keeps the atmosphere alive without distracting motion.
+    val p1 = phase(55_000, loops = 1, "p1")
+    val p2 = phase(68_000, loops = 1, "p2")
+    val p3 = phase(80_000, loops = 1, "p3")
+    val p4 = phase(73_000, loops = 1, "p4")
 
     val dark = LocalDarkMode.current
     // 颜色表和渐变表只随深浅色模式变化, 避免每帧新建数组导致背景 modifier 重绘
     val palette = remember(dark) {
         BlobPalette(
             baseGradient = if (dark) {
-                // 暗色:纯黑, 与聊天页黑底一致(要"smoked"质感, 不要彩色)
+                // Midnight ink instead of dead black; depth stays subtle behind messages.
                 arrayOf(
-                    0.0f to Color.Black,
-                    1.0f to Color.Black,
+                    0.0f to Color(0xFF070A12),
+                    0.38f to Color(0xFF0B1120),
+                    0.72f to Color(0xFF0D1020),
+                    1.0f to Color(0xFF070910),
                 )
             } else {
                 // 亮色:顶部偏蓝,向下渐隐到白
@@ -87,15 +90,20 @@ fun MeshGradientBackground(
                     1.0f to Color(0xFFFFFFFF),
                 )
             },
-            // 光斑配色(蓝 / 青 / 淡蓝 / 暖色)及浓度; 暗色模式不用光斑(纯黑底)
+            // Low-alpha blue/violet light blooms; pre-rendered once and reused during the slow drift.
             blobs = if (dark) {
-                emptyList()
+                listOf(
+                    BlobSpec(Color(0xFF397BFF), 0.17f),
+                    BlobSpec(Color(0xFF7B65F2), 0.12f),
+                    BlobSpec(Color(0xFF37B9E8), 0.11f),
+                    BlobSpec(Color(0xFF526DCC), 0.10f),
+                )
             } else {
                 listOf(
-                    BlobSpec(Color(0xFF9EC5F0), 0.72f),
-                    BlobSpec(Color(0xFFA8E6E0), 0.56f),
-                    BlobSpec(Color(0xFFB6D7F2), 0.62f),
-                    BlobSpec(Color(0xFFFFC8D2), 0.42f),
+                    BlobSpec(Color(0xFF9EC5F0), 0.46f),
+                    BlobSpec(Color(0xFFA8E6E0), 0.30f),
+                    BlobSpec(Color(0xFFB6D7F2), 0.34f),
+                    BlobSpec(Color(0xFFC6B7FF), 0.26f),
                 )
             },
         )

@@ -2,6 +2,7 @@
     <string name="mx_profile_menu">Profile and settings: %1$s</string>
     <string name="mx_edit_profile">Edit profile</string>
     <string name="mx_explore">Explore</string>
+    <string name="mx_maginx">MaginX</string>
     <string name="mx_folders">Show folders</string>
     <string name="mx_close_folders">Hide folders</string>
     <string name="mx_unfiled">Unfiled</string>

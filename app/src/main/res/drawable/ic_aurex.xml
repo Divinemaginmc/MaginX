@@ -17,41 +17,41 @@
   <!-- Ribbon A under (steel) -->
   <path
       android:pathData="M29,29 Q40,36 47,47 M79,79 Q68,72 61,61"
-      android:strokeColor="#6E819A"
+      android:strokeColor="#5576B8"
       android:strokeWidth="12"
       android:strokeLineCap="round" />
 
   <!-- Ribbon B under (glacier glass) -->
   <path
       android:pathData="M79,29 Q68,36 61,47 M29,79 Q40,72 47,61"
-      android:strokeColor="#3E74C8"
+      android:strokeColor="#3A61D8"
       android:strokeWidth="12"
       android:strokeLineCap="round" />
 
   <!-- Ribbon A core (satin silver titanium) -->
   <path
       android:pathData="M29,29 Q40,36 47,47 M79,79 Q68,72 61,61"
-      android:strokeColor="#EAF1F8"
+      android:strokeColor="#DCEBFF"
       android:strokeWidth="6.5"
       android:strokeLineCap="round" />
 
   <!-- Ribbon B core (mint optical glass) -->
   <path
       android:pathData="M79,29 Q68,36 61,47 M29,79 Q40,72 47,61"
-      android:strokeColor="#6FE8D4"
+      android:strokeColor="#67CFFF"
       android:strokeWidth="6.5"
       android:strokeLineCap="round" />
 
   <!-- Crossing light: soft outer glow -->
   <path
       android:pathData="M54,41 L67,54 L54,67 L41,54 Z"
-      android:fillColor="#8FF2E1"
+      android:fillColor="#91B8FF"
       android:fillAlpha="0x40" />
 
   <!-- Crossing light: main diamond -->
   <path
       android:pathData="M54,44.5 L63.5,54 L54,63.5 L44.5,54 Z"
-      android:fillColor="#8FF2E1" />
+      android:fillColor="#91B8FF" />
 
   <!-- Crossing light: white core -->
   <path

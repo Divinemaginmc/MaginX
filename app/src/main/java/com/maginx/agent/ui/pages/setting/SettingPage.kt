@@ -1,6 +1,7 @@
 package com.maginx.agent.ui.pages.setting
 
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.ui.text.font.FontWeight
@@ -42,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -141,7 +143,17 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
         },
     ) { innerPadding ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        colorStops = arrayOf(
+                            0f to MaterialTheme.colorScheme.primary.copy(alpha = 0.045f),
+                            0.36f to MaterialTheme.colorScheme.background,
+                            1f to MaterialTheme.colorScheme.background,
+                        ),
+                    ),
+                ),
             contentPadding = innerPadding + PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
@@ -404,12 +416,19 @@ private fun QQGroupBottomSheet(onDismiss: () -> Unit) {
 // 扁平行图标(无圆形底色), 对齐目标 app 的设置行
 @Composable
 private fun SettingLeadingIcon(icon: ImageVector) {
-    Icon(
-        imageVector = icon,
-        contentDescription = null,
-        tint = MaterialTheme.colorScheme.onSurface,
-        modifier = Modifier.size(22.dp),
-    )
+    Surface(
+        modifier = Modifier.size(38.dp),
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f),
+        contentColor = MaterialTheme.colorScheme.primary,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(9.dp),
+        )
+    }
 }
 
 // 行尾箭头
