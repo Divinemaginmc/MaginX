@@ -73,6 +73,7 @@ import me.rerere.hugeicons.stroke.ImageToVideo
 import me.rerere.hugeicons.stroke.PencilEdit01
 import me.rerere.hugeicons.stroke.Search01
 import me.rerere.hugeicons.stroke.Settings03
+import me.rerere.hugeicons.stroke.Sparkles
 import com.maginx.agent.BuildConfig
 import com.maginx.agent.R
 import com.maginx.agent.Screen
