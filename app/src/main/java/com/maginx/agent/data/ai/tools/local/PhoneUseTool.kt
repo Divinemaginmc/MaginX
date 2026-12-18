@@ -185,13 +185,13 @@ private class PhoneUseSession(
 
     private suspend fun awaitController(): PhoneController {
         check(isCheckedInSystem()) {
-            "Phone Use is not enabled. Ask the user to turn on \"MaginX-Agent Phone Use\" in the system accessibility settings."
+            "Phone Use is not enabled. Ask the user to turn on \"MaginX Phone Use\" in the system accessibility settings."
         }
         return withTimeoutOrNull(SERVICE_CONNECT_WAIT_MS) { manager.controller.filterNotNull().first() } ?: error(
-            "\"MaginX-Agent Phone Use\" is on in the system accessibility settings, but the system has stopped the service " +
+            "\"MaginX Phone Use\" is on in the system accessibility settings, but the system has stopped the service " +
                 "(some phones do this when the app is swiped away from recent apps) and will not restart it by itself. " +
                 "Ask the user to turn it off and on again in the accessibility settings. To keep it from happening again, " +
-                "they can lock MaginX-Agent in recent apps and allow it to auto-start."
+                "they can lock MaginX in recent apps and allow it to auto-start."
         )
     }
 

@@ -46,6 +46,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEachIndexed
 import com.maginx.agent.ui.theme.CustomColors
+import androidx.compose.foundation.border
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.text.font.FontWeight
 
 private val CardGroupCorner = 20.dp
 private val CardGroupItemSpacing = 2.dp
@@ -332,23 +336,44 @@ fun CardGroup(
     Column(modifier = modifier) {
         if (title != null) {
             CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.primary) {
-                ProvideTextStyle(MaterialTheme.typography.titleSmallEmphasized) {
-                    Box(modifier = Modifier.padding(start = 4.dp, top = 8.dp, bottom = 8.dp)) {
+                ProvideTextStyle(
+                    MaterialTheme.typography.titleLarge.copy(
+                        fontWeight = FontWeight.SemiBold,
+                        shadow = Shadow(color = MaterialTheme.colorScheme.primary, blurRadius = 20f),
+                    ),
+                ) {
+                    Box(modifier = Modifier.padding(start = 4.dp, top = 14.dp, bottom = 10.dp)) {
                         title()
                     }
                 }
             }
         }
-        val count = scope.items.size
-        scope.items.fastForEachIndexed { index, item ->
-            val formContent = item.formContent
-            if (formContent != null) {
-                CardGroupFormItem(item = item, formContent = formContent, count = count, index = index)
-            } else {
-                CardGroupListItem(item = item, count = count, index = index)
-            }
-            if (index != count - 1) {
-                Spacer(modifier = Modifier.height(CardGroupItemSpacing))
+        if (scope.items.isNotEmpty()) {
+            Box(
+                modifier = Modifier
+                    .neonGlow(
+                        color = MaterialTheme.colorScheme.primary,
+                        elevation = 12.dp,
+                        shape = RoundedCornerShape(CardGroupCorner),
+                    )
+                    .border(
+                        width = 1.dp,
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.35f),
+                        shape = RoundedCornerShape(CardGroupCorner),
+                    ),
+            ) {
+                val count = scope.items.size
+                scope.items.fastForEachIndexed { index, item ->
+                    val formContent = item.formContent
+                    if (formContent != null) {
+                        CardGroupFormItem(item = item, formContent = formContent, count = count, index = index)
+                    } else {
+                        CardGroupListItem(item = item, count = count, index = index)
+                    }
+                    if (index != count - 1) {
+                        Spacer(modifier = Modifier.height(CardGroupItemSpacing))
+                    }
+                }
             }
         }
     }

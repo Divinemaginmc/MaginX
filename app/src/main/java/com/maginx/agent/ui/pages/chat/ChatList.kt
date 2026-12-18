@@ -8,9 +8,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -33,6 +36,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.res.stringResource
+import com.maginx.agent.R
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
@@ -52,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
+import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.delay
@@ -69,6 +75,15 @@ import com.maginx.agent.ui.hooks.ImeLazyListAutoScroller
 import com.maginx.agent.ui.theme.ChatFontProvider
 import com.maginx.agent.utils.plus
 import com.maginx.ui.components.ListSelectableItem
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import com.maginx.agent.ui.components.ui.neonGlow
 
 private const val TAG = "ChatList"
 private const val LoadingIndicatorKey = "LoadingIndicator"
@@ -289,6 +304,14 @@ private fun ChatListNormal(
     // 自动跟随键盘滚动
     ImeLazyListAutoScroller(lazyListState = state, canScroll = scrollAnchor::allowsImeScroll)
 
+    // 键盘高度（px）：列表视口不随键盘缩放（避免每帧重新测量消息），
+    // 改为把末尾占位撑高到键盘高度提供滚动范围，ImeLazyListAutoScroller 按同样的量滚动
+    val imeInsetsForSpacer = WindowInsets.ime
+    val imeBottomPx = remember { mutableStateOf(0) }
+    LaunchedEffect(Unit) {
+        snapshotFlow { imeInsetsForSpacer.getBottom(density) }.collect { imeBottomPx.value = it }
+    }
+
     // 发送后用户消息置顶，最后一条消息把下面不够一屏的部分用空白补上
     val lastNodeMinHeight = scrollAnchor.rememberLastNodeMinHeight(
         listState = state,
@@ -441,12 +464,12 @@ private fun ChatListNormal(
                 }
             }
 
-            // 为了能正确滚动到这
+            // 为了能正确滚动到这；键盘弹出时把占位撑到键盘高度，给跟随滚动留出范围
             item(ScrollBottomKey) {
                 Spacer(
                     Modifier
                         .fillMaxWidth()
-                        .height(5.dp)
+                        .height(5.dp + with(LocalDensity.current) { imeBottomPx.value.toDp() })
                 )
             }
             }
@@ -464,6 +487,7 @@ private fun ChatListNormal(
                 onClearAllErrors = onClearAllErrors,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
+                    .imePadding()
                     .zIndex(5f)
             )
 
@@ -493,6 +517,58 @@ private fun ChatListNormal(
                 selectedMessages = conversation.messageNodes.filter { it.id in selectedItems }
                     .map { it.currentMessage }
             )
+
+            // ChatGPT-style starter home for empty conversations
+            if (!loading && conversation.messageNodes.isEmpty()) {
+                val starters = conversation.chatSuggestions.ifEmpty {
+                    listOf(
+                        stringResource(R.string.maginx_starter_1),
+                        stringResource(R.string.maginx_starter_2),
+                        stringResource(R.string.maginx_starter_3),
+                    )
+                }
+                val starterEmojis = listOf("\ud83d\udca1", "\ud83c\udfa8", "\ud83d\udcda", "\ud83e\udedd")
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .imePadding()
+                        .padding(bottom = 32.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.maginx_start_heading),
+                        style = MaterialTheme.typography.headlineSmall.copy(
+                            fontWeight = FontWeight.Bold,
+                            shadow = Shadow(color = MaterialTheme.colorScheme.primary, blurRadius = 18f),
+                        ),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(bottom = 10.dp),
+                    )
+                    starters.take(4).forEachIndexed { index, suggestion ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 28.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .clickable { onClickSuggestion(suggestion) }
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = starterEmojis[index % starterEmojis.size],
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                            Text(
+                                text = suggestion,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                    }
+                }
+            }
 
             val captureProgress = LocalScrollCaptureInProgress.current
 

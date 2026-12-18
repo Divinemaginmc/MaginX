@@ -1,6 +1,7 @@
 package com.maginx.agent.data.ai
 
 import android.content.Context
+import com.maginx.ai.core.MessageRole
 import com.maginx.ai.provider.Model
 import com.maginx.ai.provider.ProviderManager
 import com.maginx.ai.provider.ProviderSetting
@@ -10,8 +11,12 @@ import com.maginx.agent.data.datastore.Settings
 import com.maginx.agent.data.datastore.findModelById
 import com.maginx.agent.data.datastore.findProvider
 import com.maginx.agent.data.model.Conversation
+import com.maginx.agent.data.model.getChatModelOf
 import com.maginx.agent.utils.applyPlaceholders
+import java.io.IOException
 import java.util.Locale
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 
 /** 用快速模型生成会话的标题和聊天建议，只负责请求模型，写回会话由调用方处理 */
 class ConversationMetaGenerator(
@@ -19,27 +24,61 @@ class ConversationMetaGenerator(
     private val providerManager: ProviderManager,
     private val usageRecorder: UsageRecorder,
 ) {
-    /** 快速模型或它的提供商找不到时抛出异常，提示用户检查设置 */
+    /** 优先用快速模型；网络抖动重试一次，仍失败回退到首条用户消息，自动标题不再弹错误卡 */
     suspend fun generateTitle(settings: Settings, conversation: Conversation): String {
         val model = settings.findModelById(settings.fastModelId)
-            ?: throw IllegalStateException(context.getString(R.string.error_fast_model_not_found))
+            ?: settings.getChatModelOf(conversation)
+            ?: settings.providers.firstNotNullOfOrNull { provider -> provider.models.firstOrNull() }
+            ?: return titleFallback(conversation)
         val provider = model.findProvider(settings.providers)
-            ?: throw IllegalStateException(context.getString(R.string.error_fast_model_provider_not_found))
-        return generate(
-            settings,
-            model,
-            provider,
-            conversation,
-            settings.titlePrompt,
-            recentMessages = 4,
-            UsageSource.TITLE
-        )
-            .trim()
+            ?: return titleFallback(conversation)
+        suspend fun attempt(): String {
+            var attempt = 0
+            while (true) {
+                try {
+                    return generate(
+                        settings,
+                        model,
+                        provider,
+                        conversation,
+                        settings.titlePrompt,
+                        recentMessages = 4,
+                        UsageSource.TITLE,
+                    ).trim()
+                } catch (e: IOException) {
+                    // DNS/超时这类瞬时网络问题重试一次，仍失败交给下面的回退
+                    if (++attempt >= 2) throw e
+                    delay(700L * attempt)
+                }
+            }
+        }
+        val generated = try {
+            attempt()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        }
+        return generated?.takeIf { it.isNotBlank() } ?: titleFallback(conversation)
     }
 
-    /** 没有配置快速模型时返回 null */
+    /** 自动标题的兜底：首条用户消息压成一行；拿不到就保留原标题，不覆盖成空白 */
+    private fun titleFallback(conversation: Conversation): String {
+        val firstUser = conversation.currentMessages
+            .firstOrNull { it.role == MessageRole.USER }
+            ?.summaryAsText(maxLength = 60)
+            ?.replace('\n', ' ')
+            ?.trim()
+            .orEmpty()
+        return firstUser.ifBlank { conversation.title }
+    }
+
+    /** 没有任何可用模型时返回 null */
     suspend fun generateSuggestions(settings: Settings, conversation: Conversation): List<String>? {
-        val model = settings.findModelById(settings.fastModelId) ?: return null
+        val model = settings.findModelById(settings.fastModelId)
+            ?: settings.getChatModelOf(conversation)
+            ?: settings.providers.firstNotNullOfOrNull { provider -> provider.models.firstOrNull() }
+            ?: return null
         val provider = model.findProvider(settings.providers) ?: return null
         return generate(
             settings,
