@@ -108,8 +108,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -473,10 +471,10 @@ fun ChatDrawerContent(
 
                 DrawerAction(
                     icon = {
-                        Icon(HugeIcons.ChartColumn, "统计数据")
+                        Icon(HugeIcons.ChartColumn, stringResource(R.string.stats_page_title))
                     },
                     label = {
-                        Text("统计数据")
+                        Text(stringResource(R.string.stats_page_title))
                     },
                     onClick = {
                         navController.navigate(Screen.Stats)
@@ -486,19 +484,13 @@ fun ChatDrawerContent(
                 Spacer(Modifier.weight(1f))
             }
 
-            // Glowing New Chat pill (bottom of drawer)
+            // New Chat pill (bottom of drawer) — subtle primary outline, no glow
             Surface(
                 onClick = { navigateToChatPage(navController) },
                 shape = RoundedCornerShape(50),
                 color = Color.Transparent,
                 border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .neonGlow(
-                        color = MaterialTheme.colorScheme.primary,
-                        elevation = 12.dp,
-                        shape = RoundedCornerShape(50),
-                    ),
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Row(
                     modifier = Modifier
@@ -523,25 +515,6 @@ fun ChatDrawerContent(
                 }
             }
         }
-            Box(
-                modifier = Modifier
-                    .align(Alignment.CenterEnd)
-                    .width(2.dp)
-                    .fillMaxHeight()
-                    .neonGlow(
-                        color = MaterialTheme.colorScheme.primary,
-                        elevation = 20.dp,
-                        shape = RectangleShape,
-                    )
-                    .background(
-                        Brush.verticalGradient(
-                            colors = listOf(
-                                MaterialTheme.colorScheme.primary,
-                                MaterialTheme.colorScheme.tertiary,
-                            ),
-                        ),
-                    ),
-            )
         }
     }
 
@@ -847,11 +820,11 @@ private fun DrawerEntry(
                 )
             }
             if (trailingIcon != null) {
-                // 不用 IconButton，它的 48dp 最小尺寸会把这一行撑得比其他行高
+                // AURA brief: ≥48dp touch target; row height follows the hit area
                 Box(
                     modifier = Modifier
                         .padding(end = 4.dp)
-                        .size(32.dp)
+                        .size(48.dp)
                         .clip(CircleShape)
                         .clickable(onClick = onTrailingClick),
                     contentAlignment = Alignment.Center,
@@ -1013,7 +986,8 @@ private fun ConversationSortButton(
                     imageVector = HugeIcons.Sorting01,
                     contentDescription = stringResource(R.string.chat_page_sort_conversations),
                     modifier = Modifier
-                        .padding(8.dp)
+                        // AURA brief: ≥48dp touch target (16dp icon + 16dp padding)
+                        .padding(16.dp)
                         .size(16.dp),
                 )
             }
@@ -1060,22 +1034,11 @@ private fun FolderChip(
     Surface(
         shape = CircleShape,
         color = if (selected) {
-            MaterialTheme.colorScheme.primary
+            MaterialTheme.colorScheme.primaryContainer
         } else {
             MaterialTheme.colorScheme.surfaceContainerLow
         },
         modifier = Modifier
-            .then(
-                if (selected) {
-                    Modifier.neonGlow(
-                        color = MaterialTheme.colorScheme.primary,
-                        elevation = 10.dp,
-                        shape = CircleShape,
-                    )
-                } else {
-                    Modifier
-                },
-            )
             .clip(CircleShape)
             .combinedClickable(
                 onClick = onClick,
