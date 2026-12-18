@@ -1,25 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 432 432">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <defs>
-    <linearGradient id="base" x1="0" y1="0" x2="432" y2="432" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#1A1F52"/>
-      <stop offset="0.55" stop-color="#1E1B4B"/>
-      <stop offset="1" stop-color="#312E81"/>
+    <linearGradient id="mx" x1="220" y1="332" x2="805" y2="692" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#853CFF"/>
+      <stop offset="0.5" stop-color="#A855F7"/>
+      <stop offset="1" stop-color="#E83CFF"/>
     </linearGradient>
-    <radialGradient id="glow" cx="216" cy="182" r="248" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#8B7CFF" stop-opacity="0.58"/>
-      <stop offset="0.5" stop-color="#6D5EF0" stop-opacity="0.18"/>
-      <stop offset="1" stop-color="#6D5EF0" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="armB" x1="148.8" y1="283.2" x2="283.2" y2="148.8" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#8B5CF6"/>
-      <stop offset="1" stop-color="#22D3EE"/>
+    <linearGradient id="mxRev" x1="805" y1="332" x2="220" y2="692" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E83CFF"/>
+      <stop offset="0.5" stop-color="#A855F7"/>
+      <stop offset="1" stop-color="#853CFF"/>
     </linearGradient>
+    <clipPath id="mclip"><path d="M220 692 L220 332 L296 332 L385 510 L474 332 L550 332 L550 692 L474 692 L474 470 L402 610 L368 610 L296 470 L296 692 Z"/></clipPath>
+    <mask id="weave">
+      <rect width="1024" height="1024" fill="#fff"/>
+      <g clip-path="url(#mclip)"><path d="M515 332 L612 332 L805 692 L708 692 Z" fill="none" stroke="#000" stroke-width="15" stroke-linejoin="miter"/><path d="M708 332 L805 332 L515 692 L612 692 Z" fill="none" stroke="#000" stroke-width="15" stroke-linejoin="miter"/></g>
+    </mask>
   </defs>
-  <rect width="432" height="432" rx="96" fill="url(#base)"/>
-  <rect width="432" height="432" rx="96" fill="url(#glow)"/>
-  <g transform="translate(216 216) scale(0.72) translate(-216 -216)">
-    <path d="M148.8 148.8 L283.2 283.2" fill="none" stroke="#FFFFFF" stroke-width="58" stroke-linecap="round"/>
-    <path d="M283.2 148.8 L148.8 283.2" fill="none" stroke="url(#armB)" stroke-width="58" stroke-linecap="round"/>
-    <path d="M288.1 113.9 C290.2 134.9 297.1 141.8 318.1 143.9 C297.1 146.0 290.2 152.9 288.1 173.9 C286.0 152.9 279.1 146.0 258.1 143.9 C279.1 141.8 286.0 134.9 288.1 113.9 Z" fill="#FFFFFF"/>
+  <path d="M220 692 L220 332 L296 332 L385 510 L474 332 L550 332 L550 692 L474 692 L474 470 L402 610 L368 610 L296 470 L296 692 Z" fill="url(#mx)"/>
+  <g mask="url(#weave)" fill="url(#mxRev)">
+    <path d="M515 332 L612 332 L805 692 L708 692 Z"/>
+    <path d="M708 332 L805 332 L515 692 L612 692 Z"/>
   </g>
 </svg>

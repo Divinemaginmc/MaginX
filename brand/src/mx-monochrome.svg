@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <clipPath id="mclip"><path d="M220 692 L220 332 L296 332 L385 510 L474 332 L550 332 L550 692 L474 692 L474 470 L402 610 L368 610 L296 470 L296 692 Z"/></clipPath>
+    <mask id="weave">
+      <rect width="1024" height="1024" fill="#fff"/>
+      <g clip-path="url(#mclip)"><path d="M515 332 L612 332 L805 692 L708 692 Z" fill="none" stroke="#000" stroke-width="15" stroke-linejoin="miter"/><path d="M708 332 L805 332 L515 692 L612 692 Z" fill="none" stroke="#000" stroke-width="15" stroke-linejoin="miter"/></g>
+    </mask>
+  </defs>
+  <g transform="translate(112.75 112.64) scale(0.78)">
+    <path d="M220 692 L220 332 L296 332 L385 510 L474 332 L550 332 L550 692 L474 692 L474 470 L402 610 L368 610 L296 470 L296 692 Z" fill="#FFFFFF"/>
+    <g mask="url(#weave)" fill="#FFFFFF">
+      <path d="M515 332 L612 332 L805 692 L708 692 Z"/>
+      <path d="M708 332 L805 332 L515 692 L612 692 Z"/>
+    </g>
+  </g>
+</svg>

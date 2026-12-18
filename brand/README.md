@@ -47,3 +47,32 @@ This rewrites:
 
 Design changes: edit **both** the `src/*.svg` masters and the `GEOM` block in
 `build_icons.py` — they intentionally share the same numbers.
+
+## MX monogram — official premium mark (AURA)
+
+The current official identity is the **MX monogram**: a geometrically balanced
+interlocking M + X with a restrained violet→magenta gradient, an orbital energy
+ring, and a small intelligence spark (lockups only). Palette follows the AURA
+brand tokens (`#853CFF → #A855F7 → #E83CFF` on `#080610`, silver `#E8E4F4`).
+
+| File | Meaning |
+|---|---|
+| `src/mx-app-icon.svg` | 1024² app icon master — rounded-square black, monogram + ring, no wordmark |
+| `src/mx-primary.svg` | Horizontal lockup (monogram + **MaginX** wordmark), transparent |
+| `src/mx-secondary.svg` | Vertical lockup, transparent |
+| `src/mx-mono-white.svg` / `src/mx-mono-black.svg` | Single-color lockups, no gradients |
+| `src/mx-foreground.svg` / `src/mx-background.svg` / `src/mx-monochrome.svg` | Android adaptive icon layers |
+| `mx-app-icon-1024.png`, `mx-primary.png`, `mx-secondary.png`, `mx-mono-*.png` | Rendered deliverables |
+
+The wordmark is custom geometric lettering: **Magin** in soft silver `#E8E4F4`,
+**X** in the violet→magenta gradient. It must always spell `MaginX` exactly.
+
+### Regenerating MX renders
+
+```bash
+npm install @resvg/resvg-js
+node brand/render_mx.mjs   # rewrites res/mipmap-*/ic_launcher*, ic_stat_maginx, drawable/maginx_logo, brand/*.png
+```
+
+`build_icons.py` above still describes the legacy Spark X pipeline; the `mx-*`
+masters are authoritative for the current identity.

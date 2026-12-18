@@ -76,6 +76,7 @@ import com.maginx.agent.ui.theme.ChatFontProvider
 import com.maginx.agent.utils.plus
 import com.maginx.ui.components.ListSelectableItem
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
@@ -518,32 +519,48 @@ private fun ChatListNormal(
                     .map { it.currentMessage }
             )
 
-            // ChatGPT-style starter home for empty conversations
+            // AURA empty state — vertically balanced welcome with logo,
+            // heading, subtitle and four suggestion cards
             if (!loading && conversation.messageNodes.isEmpty()) {
                 val starters = conversation.chatSuggestions.ifEmpty {
                     listOf(
                         stringResource(R.string.maginx_starter_1),
                         stringResource(R.string.maginx_starter_2),
                         stringResource(R.string.maginx_starter_3),
+                        stringResource(R.string.maginx_starter_4),
                     )
                 }
                 val starterEmojis = listOf("\ud83d\udca1", "\ud83c\udfa8", "\ud83d\udcda", "\ud83e\udedd")
                 Column(
                     modifier = Modifier
-                        .align(Alignment.BottomCenter)
+                        .align(Alignment.Center)
                         .imePadding()
                         .padding(bottom = 32.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
+                    Image(
+                        painter = painterResource(R.drawable.maginx_logo),
+                        contentDescription = null,
+                        modifier = Modifier
+                            .size(72.dp)
+                            .clip(RoundedCornerShape(18.dp)),
+                    )
                     Text(
                         text = stringResource(R.string.maginx_start_heading),
                         style = MaterialTheme.typography.headlineSmall.copy(
                             fontWeight = FontWeight.Bold,
-                            shadow = Shadow(color = MaterialTheme.colorScheme.primary, blurRadius = 18f),
                         ),
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(bottom = 10.dp),
+                    )
+                    Text(
+                        text = stringResource(R.string.maginx_start_subtitle),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .padding(horizontal = 40.dp)
+                            .padding(bottom = 4.dp),
                     )
                     starters.take(4).forEachIndexed { index, suggestion ->
                         Row(
@@ -551,6 +568,7 @@ private fun ChatListNormal(
                                 .fillMaxWidth()
                                 .padding(horizontal = 28.dp)
                                 .clip(RoundedCornerShape(14.dp))
+                                .background(MaterialTheme.colorScheme.surfaceContainerLow)
                                 .clickable { onClickSuggestion(suggestion) }
                                 .padding(horizontal = 14.dp, vertical = 12.dp),
                             horizontalArrangement = Arrangement.spacedBy(12.dp),

@@ -1950,9 +1950,11 @@ mDNS 地址：使用 .local 主机名，同一网络中的其他设备可通过�
   <string name="maginx_nav_assistants">助手</string>
   <string name="maginx_new_chat">新对话</string>
   <string name="maginx_start_heading">从哪里开始？</string>
-  <string name="maginx_starter_1">写一个有反转的故事</string>
-  <string name="maginx_starter_2">用简单的话解释复杂的事</string>
-  <string name="maginx_starter_3">帮我规划这一周</string>
+  <string name="maginx_start_subtitle">你的 AI 助手已就绪 —— 选一张卡片，或直接开始输入。</string>
+  <string name="maginx_starter_1">写点有创意的东西</string>
+  <string name="maginx_starter_2">解释一个复杂的概念</string>
+  <string name="maginx_starter_3">规划我的一周</string>
+  <string name="maginx_starter_4">帮我做点东西</string>
   <string name="maginx_skills_plugins">技能与插件</string>
   <string name="maginx_hub_skills">技能</string>
   <string name="maginx_hub_plugins">插件</string>

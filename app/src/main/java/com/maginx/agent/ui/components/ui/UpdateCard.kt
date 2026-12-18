@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
@@ -116,7 +117,9 @@ fun UpdateCard(vm: ChatVM) {
                     MarkdownBlock(
                         content = info.changelog,
                         style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.heightIn(max = 200.dp)
+                        modifier = Modifier
+                            .heightIn(max = 200.dp)
+                            .verticalScroll(rememberScrollState()),
                     )
                 }
             }
@@ -181,6 +184,9 @@ fun UpdateCard(vm: ChatVM) {
                                 }
                             )
                         }
+                    }
+                    TextButton(onClick = { showDetail = false }) {
+                        Text(stringResource(R.string.update_card_close))
                     }
                 }
             }
