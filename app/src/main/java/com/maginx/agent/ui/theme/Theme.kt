@@ -3,8 +3,8 @@ package com.maginx.agent.ui.theme
 import android.os.Build
 import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.text.LocalTextSelectionColors
-import androidx.compose.foundation.text.TextSelectionColors
+import androidx.compose.foundation.text.selection.LocalTextSelectionColors
+import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.MaterialTheme
@@ -112,7 +112,7 @@ fun MaginxAgentTheme(
         // AURA: 选区手柄/高亮用主题色,替换框架默认的蓝色边角手柄
         LocalTextSelectionColors provides TextSelectionColors(
             handleColor = colorSchemeConverted.primary,
-            selectionColor = colorSchemeConverted.primary.copy(alpha = 0.35f),
+            backgroundColor = colorSchemeConverted.primary.copy(alpha = 0.35f),
         ),
     ) {
         MaterialExpressiveTheme(
