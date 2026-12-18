@@ -97,7 +97,7 @@ private fun PermissionRequestCard(
     Surface(
         onClick = { permissionState.requestPermissions() },
         modifier = modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
+        shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.tertiaryContainer,
         contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
     ) {

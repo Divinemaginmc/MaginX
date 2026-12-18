@@ -817,7 +817,8 @@
   <string name="setting_page_config_api_title">Please configure API and model</string>
   <string name="setting_page_data_backup">Data Backup</string>
   <string name="setting_page_data_backup_desc">Backup and restore app data</string>
-  <string name="setting_page_data_settings">Data Settings</string>
+  <string name="setting_page_data_settings">Data &amp; Privacy</string>
+  <string name="setting_page_advanced">Advanced</string>
   <string name="setting_page_default_model">Default Model and Prompt</string>
   <string name="setting_page_default_model_desc">Set default models for each feature</string>
   <string name="setting_page_display_setting">Display Settings</string>

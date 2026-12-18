@@ -469,7 +469,7 @@ fun SettingPage(vm: SettingVM = koinViewModel()) {
                 val containerColor = MaterialTheme.colorScheme.primaryContainer
                 val contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 CardGroup(
-                    title = { Text(stringResource(R.string.setting_page_about)) },
+                    title = { Text(stringResource(R.string.setting_page_advanced)) },
                 ) {
                     item(
                         onClick = { navController.navigate(Screen.SettingAbout) },
