@@ -603,13 +603,34 @@ private fun MaginxIdentityHeader() {
             painter = painterResource(R.drawable.maginx_logo),
             contentDescription = null,
             modifier = Modifier
-                .size(88.dp)
-                .clip(RoundedCornerShape(22.dp))
+                .size(64.dp)
+                .clip(RoundedCornerShape(16.dp))
                 .neonGlow(
                     color = MaterialTheme.colorScheme.primary,
-                    elevation = 22.dp,
-                    shape = RoundedCornerShape(22.dp),
+                    elevation = 16.dp,
+                    shape = RoundedCornerShape(16.dp),
                 ),
         )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = "MaginX",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            Text(
+                text = "v${BuildConfig.VERSION_NAME}",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier
+                    .background(
+                        MaterialTheme.colorScheme.primaryContainer,
+                        RoundedCornerShape(999.dp),
+                    )
+                    .padding(horizontal = 8.dp, vertical = 2.dp),
+            )
+        }
     }
 }

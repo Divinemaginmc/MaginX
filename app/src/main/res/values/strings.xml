@@ -1951,9 +1951,11 @@
   <string name="maginx_nav_assistants">Assistants</string>
   <string name="maginx_new_chat">New Chat</string>
   <string name="maginx_start_heading">Where should we start?</string>
-  <string name="maginx_starter_1">Write a story with a surprising twist</string>
-  <string name="maginx_starter_2">Explain something complex in simple terms</string>
-  <string name="maginx_starter_3">Plan my week and keep me on track</string>
+  <string name="maginx_start_subtitle">Your AI assistant is ready — pick a card or just start typing.</string>
+  <string name="maginx_starter_1">Write something creative</string>
+  <string name="maginx_starter_2">Explain a complex topic</string>
+  <string name="maginx_starter_3">Plan my week</string>
+  <string name="maginx_starter_4">Help me build something</string>
   <string name="maginx_skills_plugins">Skills &amp; Plugins</string>
   <string name="maginx_hub_skills">Skills</string>
   <string name="maginx_hub_plugins">Plugins</string>

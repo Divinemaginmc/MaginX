@@ -24,7 +24,7 @@ import androidx.core.view.WindowCompat
 import kotlinx.serialization.Serializable
 import com.maginx.agent.ui.hooks.rememberAmoledDarkMode
 import com.maginx.agent.ui.hooks.rememberCurrentColorMode
-import com.maginx.agent.ui.hooks.rememberUserSettingsState
+import com.maginx.agent.ui.hooks.rememberThemeSettings
 import com.maginx.agent.utils.getActivity
 
 private val ExtendLightColors = lightExtendColors()
@@ -47,7 +47,9 @@ fun MaginxAgentTheme(
     colorMode: ColorMode = rememberCurrentColorMode(),
     content: @Composable () -> Unit
 ) {
-    val settings by rememberUserSettingsState()
+    // Theme inputs only (deduplicated): unrelated settings writes must not
+    // recompose the whole tree through this layer.
+    val themeSettings by rememberThemeSettings()
 
     val darkTheme = when (colorMode) {
         ColorMode.SYSTEM -> isSystemInDarkTheme()
@@ -57,13 +59,13 @@ fun MaginxAgentTheme(
     val amoledDarkMode by rememberAmoledDarkMode()
 
     val colorScheme = when {
-        settings.dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+        themeSettings.dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
         else -> {
-            val theme = findThemeById(settings.themeId, settings.customThemes)
-                ?: findPresetTheme(settings.themeId)
+            val theme = findThemeById(themeSettings.themeId, themeSettings.customThemes)
+                ?: findPresetTheme(themeSettings.themeId)
             theme.getColorScheme(dark = darkTheme)
         }
     }

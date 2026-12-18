@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 520">
+  <defs>
+    <linearGradient id="mx" x1="220" y1="332" x2="805" y2="692" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#853CFF"/>
+      <stop offset="0.5" stop-color="#A855F7"/>
+      <stop offset="1" stop-color="#E83CFF"/>
+    </linearGradient>
+    <linearGradient id="mxRev" x1="805" y1="332" x2="220" y2="692" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E83CFF"/>
+      <stop offset="0.5" stop-color="#A855F7"/>
+      <stop offset="1" stop-color="#853CFF"/>
+    </linearGradient>
+    <linearGradient id="mxW" x1="647" y1="-170" x2="737" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#853CFF"/>
+      <stop offset="0.5" stop-color="#A855F7"/>
+      <stop offset="1" stop-color="#E83CFF"/>
+    </linearGradient>
+    <clipPath id="mclip"><path d="M220 692 L220 332 L296 332 L385 510 L474 332 L550 332 L550 692 L474 692 L474 470 L402 610 L368 610 L296 470 L296 692 Z"/></clipPath>
+    <mask id="weave">
+      <rect width="1024" height="1024" fill="#fff"/>
+      <g clip-path="url(#mclip)"><path d="M515 332 L612 332 L805 692 L708 692 Z" fill="none" stroke="#000" stroke-width="15" stroke-linejoin="miter"/><path d="M708 332 L805 332 L515 692 L612 692 Z" fill="none" stroke="#000" stroke-width="15" stroke-linejoin="miter"/></g>
+    </mask>
+  </defs>
+  <g transform="translate(-11 -21.6) scale(0.55)">
+    <circle cx="512" cy="512" r="455" fill="none" stroke="url(#mx)" stroke-width="16" stroke-dasharray="700 170" stroke-dashoffset="90" opacity="0.55" transform="rotate(-24 512 512)"/>
+    <path d="M512 218 Q518 252 552 258 Q518 264 512 298 Q506 264 472 258 Q506 252 512 218 Z" fill="#E8E4F4"/>
+    <path d="M220 692 L220 332 L296 332 L385 510 L474 332 L550 332 L550 692 L474 692 L474 470 L402 610 L368 610 L296 470 L296 692 Z" fill="url(#mx)"/>
+    <g mask="url(#weave)" fill="url(#mxRev)">
+      <path d="M515 332 L612 332 L805 692 L708 692 Z"/>
+      <path d="M708 332 L805 332 L515 692 L612 692 Z"/>
+    </g>
+  </g>
+  <g transform="translate(540 312)" fill="none" stroke-width="26" stroke-linecap="butt" stroke-linejoin="miter">
+    <path d="M13 0 V-170 L58 -65 L103 -170 V0" stroke="#E8E4F4"/>
+    <circle cx="200" cy="-60" r="47" stroke="#E8E4F4"/>
+    <path d="M247 -120 V0" stroke="#E8E4F4"/>
+    <circle cx="344" cy="-60" r="47" stroke="#E8E4F4"/>
+    <path d="M391 -120 V30 Q391 54 367 54 L336 54" stroke="#E8E4F4"/>
+    <path d="M441 -120 V0" stroke="#E8E4F4"/>
+    <circle cx="441" cy="-158" r="14" fill="#E8E4F4" stroke="none"/>
+    <path d="M491 0 V-66 A53 53 0 0 1 597 -66 V0" stroke="#E8E4F4"/>
+    <path d="M647 -170 L737 0 M737 -170 L647 0" stroke="url(#mxW)"/>
+  </g>
+</svg>
