@@ -6,6 +6,7 @@ import com.maginx.agent.ui.theme.presets.AutumnThemePreset
 import com.maginx.agent.ui.theme.presets.BlackThemePreset
 import com.maginx.agent.ui.theme.presets.ClaudeThemePreset
 import com.maginx.agent.ui.theme.presets.MaginXThemePreset
+import com.maginx.agent.ui.theme.presets.MaginXNeonThemePreset
 import com.maginx.agent.ui.theme.presets.MinimalThemePreset
 import com.maginx.agent.ui.theme.presets.OceanThemePreset
 import com.maginx.agent.ui.theme.presets.SakuraThemePreset
@@ -32,6 +33,7 @@ val PresetThemes by lazy {
         BlackThemePreset,
         MinimalThemePreset,
         ClaudeThemePreset,
+        MaginXNeonThemePreset,
     )
 }
 

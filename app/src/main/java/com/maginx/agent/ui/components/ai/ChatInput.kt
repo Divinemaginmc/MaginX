@@ -15,9 +15,11 @@ import androidx.compose.foundation.content.contentReceiver
 import androidx.compose.foundation.content.hasMediaType
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -26,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -66,6 +69,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -118,7 +122,9 @@ import com.maginx.agent.utils.SoundEffectPlayer
 import org.koin.compose.koinInject
 import com.maginx.agent.ui.pages.chat.VoicePhase
 import com.maginx.agent.ui.pages.chat.VoiceSessionState
+import kotlin.math.max
 import kotlin.uuid.Uuid
+import com.maginx.agent.ui.components.ui.neonGlow
 
 @Composable
 fun ChatInput(
@@ -128,6 +134,8 @@ fun ChatInput(
     // 会话视角下的助手和模型：会话开始后以会话上固定的配置为准
     assistant: Assistant,
     chatModel: Model?,
+    // 模式条按会话选中 MaginX 模式
+    conversationId: Uuid,
     hazeState: HazeState,
     modifier: Modifier = Modifier,
     completionProviders: List<ChatCompletionProvider> = emptyList(),
@@ -154,13 +162,7 @@ fun ChatInput(
     val keyboardController = LocalSoftwareKeyboardController.current
     val focusManager = LocalFocusManager.current
 
-    val themeShape = MaterialTheme.shapes.largeIncreased
-    val containerShape = RoundedCornerShape(
-        topStart = themeShape.topStart,
-        topEnd = themeShape.topEnd,
-        bottomEnd = themeShape.bottomEnd,
-        bottomStart = themeShape.bottomStart,
-    )
+    val containerShape = RoundedCornerShape(26.dp)
     val modelListState = rememberModelListState(
         modelId = chatModel?.id,
         providers = settings.providers,
@@ -213,20 +215,28 @@ fun ChatInput(
     // 底部渐变遮罩：从输入区顶部一直过渡到屏幕底部（键盘弹出时到键盘上沿），避免消息透到系统导航栏
     val scrimColor = MaterialTheme.colorScheme.background
     val imeInsets = WindowInsets.ime
+    val navInsets = WindowInsets.navigationBars
     Surface(
         color = Color.Transparent,
-        modifier = Modifier.drawWithCache {
-            val brush = Brush.verticalGradient(
-                colors = listOf(scrimColor.copy(alpha = 0f), scrimColor),
-                startY = 0f,
-                endY = (size.height - imeInsets.getBottom(this)).coerceAtLeast(1f),
-            )
-            onDrawBehind { drawRect(brush) }
-        },
+        modifier = Modifier
+            // 键盘弹出时整条输入区靠位移浮到键盘上方：布局高度不变，消息列表不用每帧重新测量
+            .graphicsLayer {
+                translationY = -max(
+                    0,
+                    imeInsets.getBottom(this) - navInsets.getBottom(this),
+                ).toFloat()
+            }
+            .drawWithCache {
+                val brush = Brush.verticalGradient(
+                    colors = listOf(scrimColor.copy(alpha = 0f), scrimColor),
+                    startY = 0f,
+                    endY = size.height.coerceAtLeast(1f),
+                )
+                onDrawBehind { drawRect(brush) }
+            },
     ) {
         Column(
             modifier = modifier
-                .imePadding()
                 .navigationBarsPadding()
                 .padding(horizontal = 8.dp)
                 .padding(bottom = 8.dp),
@@ -239,8 +249,14 @@ fun ChatInput(
                 onFinishEdit = onFinishEditQueuedMessage,
                 onResume = onResumeMessageQueue,
             )
+            MaginxModeBar(conversationId = conversationId)
             Surface(
                 modifier = Modifier
+                    .neonGlow(
+                        color = MaterialTheme.colorScheme.primary,
+                        elevation = 16.dp,
+                        shape = containerShape,
+                    )
                     .fillMaxWidth()
                     .clip(containerShape)
                     .chatInputHaze(
@@ -251,11 +267,11 @@ fun ChatInput(
                     ),
                 shape = containerShape,
                 tonalElevation = 0.dp,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
                 color = if (settings.displaySetting.enableBlurEffect) Color.Transparent else containerColor,
             ) {
                 Column(
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     if (voiceState.phase != VoicePhase.Off) {
@@ -277,25 +293,23 @@ fun ChatInput(
                         assistant = assistant,
                         completionProviders = completionProviders,
                         onSendMessage = { sendMessage() },
-                    )
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Row(
-                            modifier = Modifier.weight(1f),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(2.dp),
-                        ) {
+                        leading = {
+                            ActionIconButton(
+                                onClick = onMoreClick
+                            ) {
+                                Icon(
+                                    imageVector = HugeIcons.Add01,
+                                    contentDescription = stringResource(R.string.more_options)
+                                )
+                            }
+                        },
+                        trailing = {
                             Row(
                                 modifier = Modifier
-                                    .weight(1f, fill = false)
+                                    .widthIn(max = 148.dp)
                                     .horizontalScroll(rememberScrollState()),
-                                horizontalArrangement = Arrangement.spacedBy(2.dp)
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(2.dp),
                             ) {
                                 // Model Picker
                                 ModelSelectorButton(
@@ -314,68 +328,59 @@ fun ChatInput(
                                         onlyIcon = true,
                                     )
                                 }
-                            }
 
-                            if (runningBackgroundTasks > 0) {
-                                BackgroundTasksButton(
-                                    running = runningBackgroundTasks,
-                                    onClick = onShowBackgroundTasks,
-                                )
-                            }
-                        }
+                                if (runningBackgroundTasks > 0) {
+                                    BackgroundTasksButton(
+                                        running = runningBackgroundTasks,
+                                        onClick = onShowBackgroundTasks,
+                                    )
+                                }
 
-                        ActionIconButton(
-                            onClick = onMoreClick
-                        ) {
-                            Icon(
-                                imageVector = HugeIcons.Add01,
-                                contentDescription = stringResource(R.string.more_options)
-                            )
-                        }
-
-                        if (!voiceState.isActive && (asrState.isAvailable || asrState.isRecording)) {
-                            AsrButton(
-                                state = asrState,
-                                onClick = {
-                                    when (asrState.status) {
-                                        ASRStatus.Listening -> asr.stop()
-                                        ASRStatus.Idle, ASRStatus.Error -> {
-                                            if (!asrPermission.allRequiredPermissionsGranted) {
-                                                asrPermission.requestPermissions()
-                                            } else {
-                                                asrBaseText = state.textContent.text.toString()
-                                                asr.start { transcript ->
-                                                    val spacer =
-                                                        if (asrBaseText.isBlank() || transcript.isBlank()) "" else " "
-                                                    state.setMessageText(asrBaseText + spacer + transcript)
+                                if (!voiceState.isActive && (asrState.isAvailable || asrState.isRecording)) {
+                                    AsrButton(
+                                        state = asrState,
+                                        onClick = {
+                                            when (asrState.status) {
+                                                ASRStatus.Listening -> asr.stop()
+                                                ASRStatus.Idle, ASRStatus.Error -> {
+                                                    if (!asrPermission.allRequiredPermissionsGranted) {
+                                                        asrPermission.requestPermissions()
+                                                    } else {
+                                                        asrBaseText = state.textContent.text.toString()
+                                                        asr.start { transcript ->
+                                                            val spacer =
+                                                                if (asrBaseText.isBlank() || transcript.isBlank()) "" else " "
+                                                            state.setMessageText(asrBaseText + spacer + transcript)
+                                                        }
+                                                    }
                                                 }
+
+                                                ASRStatus.Connecting, ASRStatus.Stopping -> {}
                                             }
                                         }
-
-                                        ASRStatus.Connecting, ASRStatus.Stopping -> {}
-                                    }
+                                    )
                                 }
-                            )
-                        }
+                            }
 
-                        // 录音中熄屏会截断语音输入；两种情况共用一个，各放一个的话先结束的那个会清掉亮屏标记
-                        if (loading || asrState.isRecording) {
-                            KeepScreenOn()
-                        }
+                            // 录音中熄屏会截断语音输入；两种情况共用一个，各放一个的话先结束的那个会清掉亮屏标记
+                            if (loading || asrState.isRecording) {
+                                KeepScreenOn()
+                            }
 
-                        AnimatedVisibility(
-                            visible = !asrState.isRecording,
-                            enter = fadeIn() + scaleIn(),
-                            exit = fadeOut() + scaleOut(),
-                        ) {
-                            SendButton(
-                                loading = loading,
-                                empty = state.isEmpty(),
-                                onClick = { sendMessage() },
-                                onLongClick = { sendMessageWithoutAnswer() },
-                            )
-                        }
-                    }
+                            AnimatedVisibility(
+                                visible = !asrState.isRecording,
+                                enter = fadeIn() + scaleIn(),
+                                exit = fadeOut() + scaleOut(),
+                            ) {
+                                SendButton(
+                                    loading = loading,
+                                    empty = state.isEmpty(),
+                                    onClick = { sendMessage() },
+                                    onLongClick = { sendMessageWithoutAnswer() },
+                                )
+                            }
+                        },
+                    )
                 }
             }
 
@@ -483,6 +488,8 @@ private fun TextInputRow(
     assistant: Assistant,
     completionProviders: List<ChatCompletionProvider>,
     onSendMessage: () -> Unit,
+    leading: @Composable RowScope.() -> Unit = {},
+    trailing: @Composable RowScope.() -> Unit = {},
 ) {
     val settings = LocalSettings.current
     val filesManager: FilesManager = koinInject()
@@ -492,10 +499,17 @@ private fun TextInputRow(
 
     var isEditingReasoning by remember { mutableStateOf(false) }
 
-    Column(
+    Row(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
+        leading()
+
+        Column(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
         if (state.isEditing()) {
             Surface(
                 shape = RoundedCornerShape(16.dp),
@@ -622,8 +636,13 @@ private fun TextInputRow(
                     isFocused = it.isFocused
                 },
             shape = MaterialTheme.shapes.largeIncreased,
+            textStyle = MaterialTheme.typography.bodyLarge,
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp),
             placeholder = {
-                Text(stringResource(R.string.chat_input_placeholder))
+                Text(
+                    text = stringResource(R.string.chat_input_placeholder),
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.45f),
+                )
             },
             lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 5),
             keyboardOptions = KeyboardOptions(
@@ -676,6 +695,9 @@ private fun TextInputRow(
                 isEditingReasoning = false
             }
         }
+        }
+
+        trailing()
     }
 }
 

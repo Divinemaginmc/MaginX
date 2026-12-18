@@ -57,6 +57,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import me.rerere.hugeicons.HugeIcons
+import me.rerere.hugeicons.stroke.Bookshelf01
 import me.rerere.hugeicons.stroke.ChartColumn
 import me.rerere.hugeicons.stroke.Delete01
 import me.rerere.hugeicons.stroke.Folder01
@@ -66,6 +67,7 @@ import me.rerere.hugeicons.stroke.ImageToVideo
 import me.rerere.hugeicons.stroke.InLove
 import me.rerere.hugeicons.stroke.LanguageCircle
 import me.rerere.hugeicons.stroke.LookTop
+import me.rerere.hugeicons.stroke.McpServer
 import me.rerere.hugeicons.stroke.PencilEdit01
 import me.rerere.hugeicons.stroke.Search01
 import me.rerere.hugeicons.stroke.Settings03
@@ -101,6 +103,22 @@ import com.maginx.ui.components.Tooltip
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import kotlin.uuid.Uuid
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import com.maginx.agent.ui.components.ui.neonGlow
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.graphics.Color
+import me.rerere.hugeicons.stroke.Brain02
+import me.rerere.hugeicons.stroke.BubbleChat
+import me.rerere.hugeicons.stroke.PlusSign
 
 @Composable
 fun ChatDrawerContent(
@@ -142,16 +160,6 @@ fun ChatDrawerContent(
     )
 
     // 昵称编辑状态
-    val nicknameEditState = useEditState<String> { newNickname ->
-        vm.updateSettings {
-            it.copy(
-                displaySetting = it.displaySetting.copy(
-                    userNickname = newNickname
-                )
-            )
-        }
-    }
-
     // 移动对话状态
     var showMoveToAssistantSheet by remember { mutableStateOf(false) }
     var conversationToMove by remember { mutableStateOf<Conversation?>(null) }
@@ -194,6 +202,63 @@ fun ChatDrawerContent(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.maginx_logo),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(36.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .neonGlow(
+                            color = MaterialTheme.colorScheme.primary,
+                            elevation = 12.dp,
+                            shape = RoundedCornerShape(10.dp),
+                        ),
+                )
+                Text(
+                    text = "MaginX",
+                    style = MaterialTheme.typography.headlineSmall.copy(
+                        fontWeight = FontWeight.Bold,
+                        shadow = Shadow(color = MaterialTheme.colorScheme.primary, blurRadius = 14f),
+                    ),
+                )
+            }
+
+            // ChatGPT-style top navigation
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                DrawerNavPill(
+                    label = stringResource(R.string.maginx_nav_chat),
+                    icon = HugeIcons.BubbleChat,
+                    onClick = { navigateToChatPage(navController, current.id) },
+                )
+                DrawerNavRow(
+                    label = stringResource(R.string.maginx_nav_mcp),
+                    icon = HugeIcons.McpServer,
+                    onClick = { navController.navigate(Screen.SettingMcp) },
+                )
+                DrawerNavRow(
+                    label = stringResource(R.string.maginx_nav_assistants),
+                    icon = HugeIcons.Brain02,
+                    onClick = { navController.navigate(Screen.Assistant) },
+                )
+                DrawerNavRow(
+                    label = stringResource(R.string.setting_page_request_logs),
+                    icon = HugeIcons.Bookshelf01,
+                    onClick = { navController.navigate(Screen.Log) },
+                )
+                DrawerNavRow(
+                    label = stringResource(R.string.settings),
+                    icon = HugeIcons.Settings03,
+                    onClick = { navController.navigate(Screen.Setting) },
+                )
+            }
+
             if (updateChecksEnabled && !BuildConfig.IS_PLAY_STORE) {
                 UpdateCard(vm)
             }
@@ -202,65 +267,6 @@ fun ChatDrawerContent(
                 settings = settings,
                 onClick = { navController.navigate(Screen.Backup) },
             )
-
-            // 用户头像和昵称自定义区域
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                UIAvatar(
-                    name = settings.displaySetting.userNickname.ifBlank { stringResource(R.string.user_default_name) },
-                    value = settings.displaySetting.userAvatar,
-                    onUpdate = { newAvatar ->
-                        vm.updateSettings {
-                            it.copy(
-                                displaySetting = it.displaySetting.copy(
-                                    userAvatar = newAvatar
-                                )
-                            )
-                        }
-                    },
-                    modifier = Modifier.size(50.dp),
-                )
-
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        Text(
-                            text = settings.displaySetting.userNickname.ifBlank { stringResource(R.string.user_default_name) },
-                            style = MaterialTheme.typography.titleMedium,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.clickable {
-                                nicknameEditState.open(settings.displaySetting.userNickname)
-                            }
-                        )
-
-                        Icon(
-                            imageVector = HugeIcons.PencilEdit01,
-                            contentDescription = "Edit",
-                            modifier = Modifier
-                                .onClick {
-                                    nicknameEditState.open(settings.displaySetting.userNickname)
-                                }
-                                .size(LocalTextStyle.current.fontSize.toDp())
-                        )
-                    }
-                    Greeting(
-                        style = MaterialTheme.typography.labelMedium,
-                    )
-                }
-            }
-
-            DrawerActions(navController = navController)
 
             Row(
                 modifier = Modifier
@@ -300,6 +306,7 @@ fun ChatDrawerContent(
     ModalDrawerSheet(
         modifier = Modifier.width(300.dp)
     ) {
+        Box(modifier = Modifier.fillMaxSize()) {
         Column(
             modifier = Modifier.padding(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -383,21 +390,6 @@ fun ChatDrawerContent(
                     .fillMaxWidth()
                     .padding(horizontal = 8.dp)
             ) {
-                DrawerAction(
-                    icon = {
-                        Icon(
-                            imageVector = HugeIcons.LookTop,
-                            contentDescription = stringResource(R.string.assistant_page_title)
-                        )
-                    },
-                    label = {
-                        Text(stringResource(R.string.assistant_page_title))
-                    },
-                    onClick = {
-                        navController.navigate(Screen.Assistant)
-                    },
-                )
-
                 Box {
                     DrawerAction(
                         icon = {
@@ -414,6 +406,38 @@ fun ChatDrawerContent(
                         expanded = showMenuPopup,
                         onDismissRequest = { showMenuPopup = false }
                     ) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.chat_page_history)) },
+                            leadingIcon = { Icon(HugeIcons.TransactionHistory, null) },
+                            onClick = {
+                                showMenuPopup = false
+                                navController.navigate(Screen.History)
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.chat_page_search_chats)) },
+                            leadingIcon = { Icon(HugeIcons.Search01, null) },
+                            onClick = {
+                                showMenuPopup = false
+                                navController.navigate(Screen.MessageSearch)
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.media_creation_title)) },
+                            leadingIcon = { Icon(HugeIcons.ImageToVideo, null) },
+                            onClick = {
+                                showMenuPopup = false
+                                navController.navigate(Screen.MediaCreationSessions)
+                            },
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.chat_page_menu_ai_translator)) },
+                            leadingIcon = { Icon(HugeIcons.LanguageCircle, null) },
+                            onClick = {
+                                showMenuPopup = false
+                                navController.navigate(Screen.Translator)
+                            },
+                        )
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.chat_page_menu_image_generation)) },
                             leadingIcon = { Icon(HugeIcons.Image02, null) },
@@ -450,58 +474,68 @@ fun ChatDrawerContent(
                 )
 
                 Spacer(Modifier.weight(1f))
-
-                DrawerAction(
-                    icon = {
-                        Icon(HugeIcons.Settings03, null)
-                    },
-                    label = { Text(stringResource(R.string.settings)) },
-                    onClick = {
-                        navController.navigate(Screen.Setting)
-                    },
-                )
             }
+
+            // Glowing New Chat pill (bottom of drawer)
+            Surface(
+                onClick = { navigateToChatPage(navController) },
+                shape = RoundedCornerShape(50),
+                color = Color.Transparent,
+                border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.75f)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .neonGlow(
+                        color = MaterialTheme.colorScheme.primary,
+                        elevation = 12.dp,
+                        shape = RoundedCornerShape(50),
+                    ),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 12.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = HugeIcons.PlusSign,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = stringResource(R.string.maginx_new_chat),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        fontWeight = FontWeight.Medium,
+                    )
+                }
+            }
+        }
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .width(2.dp)
+                    .fillMaxHeight()
+                    .neonGlow(
+                        color = MaterialTheme.colorScheme.primary,
+                        elevation = 20.dp,
+                        shape = RectangleShape,
+                    )
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                MaterialTheme.colorScheme.primary,
+                                MaterialTheme.colorScheme.tertiary,
+                            ),
+                        ),
+                    ),
+            )
         }
     }
 
     // 昵称编辑对话框
-    nicknameEditState.EditStateContent { nickname, onUpdate ->
-        AlertDialog(
-            onDismissRequest = {
-                nicknameEditState.dismiss()
-            },
-            title = {
-                Text(stringResource(R.string.chat_page_edit_nickname))
-            },
-            text = {
-                OutlinedTextField(
-                    value = nickname,
-                    onValueChange = onUpdate,
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    placeholder = { Text(stringResource(R.string.chat_page_nickname_placeholder)) }
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        nicknameEditState.confirm()
-                    }
-                ) {
-                    Text(stringResource(R.string.chat_page_save))
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        nicknameEditState.dismiss()
-                    }
-                ) {
-                    Text(stringResource(R.string.chat_page_cancel))
-                }
-            }
-        )
-    }
 
     // 移动到文件夹 Bottom Sheet
     if (showMoveToFolderSheet) {
@@ -1016,11 +1050,22 @@ private fun FolderChip(
     Surface(
         shape = CircleShape,
         color = if (selected) {
-            MaterialTheme.colorScheme.secondaryContainer
+            MaterialTheme.colorScheme.primary
         } else {
             MaterialTheme.colorScheme.surfaceContainerLow
         },
         modifier = Modifier
+            .then(
+                if (selected) {
+                    Modifier.neonGlow(
+                        color = MaterialTheme.colorScheme.primary,
+                        elevation = 10.dp,
+                        shape = CircleShape,
+                    )
+                } else {
+                    Modifier
+                },
+            )
             .clip(CircleShape)
             .combinedClickable(
                 onClick = onClick,
@@ -1092,6 +1137,78 @@ private fun AssistantItem(
                     )
                 }
             }
+        }
+    }
+}
+
+
+@Composable
+private fun DrawerNavPill(
+    label: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier
+            .fillMaxWidth()
+            .neonGlow(
+                color = MaterialTheme.colorScheme.primary,
+                elevation = 12.dp,
+                shape = RoundedCornerShape(14.dp),
+            ),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+                tint = MaterialTheme.colorScheme.onPrimary,
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onPrimary,
+                fontWeight = FontWeight.Medium,
+            )
+        }
+    }
+}
+
+@Composable
+private fun DrawerNavRow(
+    label: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(14.dp),
+        color = Color.Transparent,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 11.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                text = label,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
         }
     }
 }

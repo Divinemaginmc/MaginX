@@ -63,7 +63,7 @@ class NsdServiceRegistrar(
                 serviceType,
                 serviceName,
                 port,
-                "MaginX-Agent Web Server"
+                "MaginX Web Server"
             )
             mdns.registerService(serviceInfo)
 

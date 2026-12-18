@@ -166,7 +166,7 @@ fun SettingAboutPage() {
                         )
 
                         Text(
-                            text = "MaginX-Agent",
+                            text = "MaginX",
                             style = MaterialTheme.typography.headlineLargeEmphasized.copy(
                                 fontWeight = FontWeight.Black,
                             ),
@@ -204,7 +204,7 @@ fun SettingAboutPage() {
                     val contentColor = MaterialTheme.colorScheme.onTertiaryContainer
                     CardGroup {
                         item(
-                            onClick = { context.openUrl("https://github.com/Divinemaginmc/MaginX/") },
+                            onClick = { context.openUrl("https://github.com/Divinemaginmc/MaginX") },
                             leadingContent = { CardGroupIcon(HugeIcons.Earth, containerColor = containerColor, contentColor = contentColor) },
                             supportingContent = { Text("https://github.com/Divinemaginmc/MaginX") },
                             headlineContent = { Text(stringResource(R.string.about_page_website)) },
@@ -216,9 +216,9 @@ fun SettingAboutPage() {
                             headlineContent = { Text(stringResource(R.string.about_page_github)) },
                         )
                         item(
-                            onClick = { context.openUrl("https://github.com/Divinemaginmc/MaginX/blob/master/LICENSE") },
+                            onClick = { context.openUrl("https://github.com/Divinemaginmc/MaginX/blob/main/LICENSE") },
                             leadingContent = { CardGroupIcon(HugeIcons.File02, containerColor = containerColor, contentColor = contentColor) },
-                            supportingContent = { Text("https://github.com/Divinemaginmc/MaginX/blob/master/LICENSE") },
+                            supportingContent = { Text("https://github.com/Divinemaginmc/MaginX/blob/main/LICENSE") },
                             headlineContent = { Text(stringResource(R.string.about_page_license)) },
                         )
                     }

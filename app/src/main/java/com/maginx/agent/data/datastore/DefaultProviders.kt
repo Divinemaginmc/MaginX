@@ -8,6 +8,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
+import com.maginx.ai.provider.Model
 import com.maginx.ai.provider.ProviderSetting
 import com.maginx.ai.provider.QuotaQuery
 import com.maginx.agent.R
@@ -360,5 +361,38 @@ val DEFAULT_PROVIDERS = listOf(
             url = "{{baseUrl}}/platform/balance",
             resultPath = "balance_infos[0].total_available",
         ),
+    ),
+    // 免登录（keyless）免费端点：不要求注册填 key，模型随提供商预置
+    ProviderSetting.OpenAI(
+        id = Uuid.parse("fa0ee2c1-a0fe-4e6e-b5d9-3dea6f6267d1"),
+        name = "Kilo",
+        baseUrl = "https://ai-gateway.kilo.ai/api/v1",
+        chatCompletionsPath = "/chat/completions",
+        apiKey = "",
+        enabled = true,
+        builtIn = true,
+        models = listOf(
+            Model(modelId = "kilo-auto/free", displayName = "Kilo Auto (free)"),
+        ),
+        description = {
+            Text(text = "Keyless free endpoint, no sign-up. Anonymous tier of the Kilo AI Gateway (~200 requests/hour per IP) with model kilo-auto/free; prompts may be logged by upstream free providers.")
+        },
+        shortDescription = { Text("Keyless free endpoint, no API key") },
+    ),
+    ProviderSetting.OpenAI(
+        id = Uuid.parse("5b2d4be6-fdce-4353-97fa-fef1d8ef3891"),
+        name = "LLM7",
+        baseUrl = "https://api.llm7.io/v1",
+        chatCompletionsPath = "/chat/completions",
+        apiKey = "unused",
+        enabled = true,
+        builtIn = true,
+        models = listOf(
+            Model(modelId = "default", displayName = "Default (auto)"),
+        ),
+        description = {
+            Text(text = "Keyless free endpoint, no sign-up (ships a dummy bearer) at api.llm7.io/v1; model default routes to a healthy free model.")
+        },
+        shortDescription = { Text("Keyless free endpoint, no API key") },
     ),
 )
