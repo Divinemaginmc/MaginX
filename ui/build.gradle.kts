@@ -1,11 +1,11 @@
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
-    id("rikkahub.android.library.compose")
+    id("maginx.android.library.compose")
 }
 
 android {
-    namespace = "me.rerere.ui"
+    namespace = "com.maginx.ui"
 }
 
 tasks.withType<KotlinCompile>().configureEach {

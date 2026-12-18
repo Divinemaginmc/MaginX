@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  MaginX-Agent · legacy full tile (48dp canvas, full bleed)
+
+  Fallback icon for pre-O launchers and flat contexts. The brand background
+  fills the tile; the mark is scaled to 72% so it survives circular and
+  squircle launcher masks.
+
+  Rasterized by brand/build_icons.py (same numbers — keep both in sync).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 432 432">
+  <defs>
+    <linearGradient id="base" x1="0" y1="0" x2="432" y2="432" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1A1F52"/>
+      <stop offset="0.55" stop-color="#1E1B4B"/>
+      <stop offset="1" stop-color="#312E81"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="216" cy="182" r="248" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8B7CFF" stop-opacity="0.58"/>
+      <stop offset="0.5" stop-color="#6D5EF0" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#6D5EF0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" cx="216" cy="216" r="308" gradientUnits="userSpaceOnUse">
+      <stop offset="0.7" stop-color="#060821" stop-opacity="0"/>
+      <stop offset="1" stop-color="#060821" stop-opacity="0.42"/>
+    </radialGradient>
+    <linearGradient id="armB" x1="148.8" y1="283.2" x2="283.2" y2="148.8" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8B5CF6"/>
+      <stop offset="1" stop-color="#22D3EE"/>
+    </linearGradient>
+  </defs>
+  <rect width="432" height="432" fill="url(#base)"/>
+  <rect width="432" height="432" fill="url(#glow)"/>
+  <rect width="432" height="432" fill="url(#vignette)"/>
+  <g transform="translate(216 216) scale(0.72) translate(-216 -216)">
+    <path d="M148.8 148.8 L283.2 283.2" fill="none" stroke="#FFFFFF" stroke-width="58" stroke-linecap="round"/>
+    <path d="M283.2 148.8 L148.8 283.2" fill="none" stroke="url(#armB)" stroke-width="58" stroke-linecap="round"/>
+    <path d="M288.1 113.9
+             C290.2 134.9 297.1 141.8 318.1 143.9
+             C297.1 146.0 290.2 152.9 288.1 173.9
+             C286.0 152.9 279.1 146.0 258.1 143.9
+             C279.1 141.8 286.0 134.9 288.1 113.9 Z"
+          fill="#FFFFFF"/>
+  </g>
+</svg>

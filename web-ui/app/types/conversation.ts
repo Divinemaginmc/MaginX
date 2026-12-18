@@ -2,7 +2,7 @@ import type { UIMessage } from "./message";
 
 /**
  * Message node - container for message branching
- * @see app/src/main/java/me/rerere/rikkahub/data/model/Conversation.kt - MessageNode
+ * @see app/src/main/java/com/maginx/agent/data/model/Conversation.kt - MessageNode
  */
 export interface MessageNode {
   id: string;
@@ -12,7 +12,7 @@ export interface MessageNode {
 
 /**
  * 会话开始后固定在会话上的配置；会话开始前没有这份配置，聊天输入区的切换直接改助手
- * @see app/src/main/java/me/rerere/rikkahub/data/model/ConversationConfig.kt - ConversationConfig
+ * @see app/src/main/java/com/maginx/agent/data/model/ConversationConfig.kt - ConversationConfig
  */
 export interface ConversationConfig {
   chatModelId?: string | null;
@@ -27,7 +27,7 @@ export interface ConversationConfig {
 
 /**
  * Conversation
- * @see app/src/main/java/me/rerere/rikkahub/data/model/Conversation.kt - Conversation
+ * @see app/src/main/java/com/maginx/agent/data/model/Conversation.kt - Conversation
  */
 export interface Conversation {
   id: string;
