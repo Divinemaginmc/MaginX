@@ -56,30 +56,30 @@ fun MeshGradientBackground(
 
     val dark = LocalDarkMode.current
     val baseGradient = if (dark) {
-        // 暗色:顶部深蓝,向下渐隐到接近纯黑
+        // AURA 暗色:顶部 surface2 紫,向下渐隐到背景色
         arrayOf(
-            0.0f to Color(0xFF1B2A45),
-            0.22f to Color(0xFF15223A),
-            0.45f to Color(0xFF0D1626),
-            0.65f to Color(0xFF0A0F18),
-            1.0f to Color(0xFF080B12),
+            0.0f to Color(0xFF211B2D),
+            0.22f to Color(0xFF171320),
+            0.45f to Color(0xFF0D0B14),
+            0.65f to Color(0xFF0D0B14),
+            1.0f to Color(0xFF0D0B14),
         )
     } else {
-        // 亮色:顶部偏蓝,向下渐隐到白
+        // AURA 亮色:顶部 primaryContainer 淡紫,向下渐隐到背景/白
         arrayOf(
-            0.0f to Color(0xFFAFD0F2),
-            0.22f to Color(0xFFCBE0F6),
-            0.45f to Color(0xFFF1F7FD),
+            0.0f to Color(0xFFE9E1FF),
+            0.22f to Color(0xFFF0ECF7),
+            0.45f to Color(0xFFF7F6FB),
             0.65f to Color(0xFFFFFFFF),
             1.0f to Color(0xFFFFFFFF),
         )
     }
 
-    // 光斑配色(蓝 / 青 / 淡蓝 / 暖色)及浓度,亮暗各一套
-    val blobBlue = if (dark) Color(0xFF3E6FB0) else Color(0xFF9EC5F0)
-    val blobTeal = if (dark) Color(0xFF2E7D74) else Color(0xFFA8E6E0)
-    val blobLightBlue = if (dark) Color(0xFF4A6E96) else Color(0xFFB6D7F2)
-    val blobWarm = if (dark) Color(0xFF7C5F9E) else Color(0xFFFFC8D2)
+    // 光斑配色(紫罗兰 / 品红 / 淡紫 / 暖粉)及浓度,亮暗各一套 — AURA
+    val blobBlue = if (dark) Color(0xFF5130A8) else Color(0xFFC7B4FF)
+    val blobTeal = if (dark) Color(0xFFD94D9A) else Color(0xFFF6D0E6)
+    val blobLightBlue = if (dark) Color(0xFF4A3B78) else Color(0xFFDDD4FA)
+    val blobWarm = if (dark) Color(0xFF7C5F9E) else Color(0xFFFDE7F1)
     val alphaBlue = if (dark) 0.56f else 0.72f
     val alphaTeal = if (dark) 0.44f else 0.56f
     val alphaLightBlue = if (dark) 0.48f else 0.62f
@@ -97,7 +97,7 @@ fun MeshGradientBackground(
             val r = maxOf(w, h)
 
             // 光斑全部聚在顶部,向下渐隐,保留下半屏留白
-            // 顶部蓝(主色,横向缓慢漂移)
+            // 顶部紫罗兰(主色,横向缓慢漂移)
             drawBlob(
                 center = Offset(
                     w * 0.48f + sin(p1) * w * 0.38f,
@@ -107,7 +107,7 @@ fun MeshGradientBackground(
                 color = blobBlue,
                 centerAlpha = alphaBlue,
             )
-            // 左上青绿点缀
+            // 左上品红点缀
             drawBlob(
                 center = Offset(
                     w * 0.18f + sin(p2 + PI.toFloat() * 0.55f) * w * 0.30f,
@@ -117,7 +117,7 @@ fun MeshGradientBackground(
                 color = blobTeal,
                 centerAlpha = alphaTeal,
             )
-            // 右上淡蓝
+            // 右上淡紫
             drawBlob(
                 center = Offset(
                     w * 0.82f + sin(p3 + PI.toFloat() * 0.9f) * w * -0.34f,
